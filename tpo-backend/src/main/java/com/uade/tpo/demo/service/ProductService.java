@@ -36,5 +36,7 @@ public interface ProductService {
 
     public List<ProductResponse> getInactiveProducts();
 
+    public Page<ProductResponse> getAllProducts(PageRequest pageRequest);
+
     public ProductResponse activateProduct(Long productId) throws ProductNotFoundException;
 }

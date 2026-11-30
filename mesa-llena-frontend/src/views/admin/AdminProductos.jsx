@@ -6,7 +6,12 @@
    - modificación de la publicación,
    - manejo del stock,
    - gestión de descuentos sobre productos individuales,
-   - baja del producto (los dados de baja se reactivan en AdminProductosBaja).
+   - baja del producto: el ojito lo oculta del catálogo y lo vuelve a mostrar.
+
+   La tabla pide GET /products/all (thunk cargarProductosTienda), que trae
+   también los productos ocultos, cada uno con "active". Así un producto
+   oculto no desaparece: queda en gris con el ojo tachado, y con un clic
+   vuelve al catálogo.
 
    El stock y el descuento se editan desde la misma tabla porque son las dos
    cosas que la tienda cambia más seguido, y el backend tiene un endpoint
@@ -23,14 +28,16 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import Aviso from '../../components/Aviso';
 import Cargando from '../../components/Cargando';
+import Icono from '../../components/Icono';
 import Paginador from '../../components/Paginador';
 import Vacio from '../../components/Vacio';
 import { precio, primeraImagen } from '../../formato';
 import {
   cambiarDescuento,
   cambiarStock,
-  cargarProductos,
+  cargarProductosTienda,
   darDeBaja,
+  reactivar,
 } from '../../store/productosSlice';
 import { avisar } from '../../store/avisosSlice';
 
@@ -61,14 +68,10 @@ function AdminProductos() {
    */
   const [edicion, setEdicion] = useState(null);
 
-  // Se incrementa después de una baja para volver a pedir el listado (así
-  // la página se completa con el producto que sigue).
-  const [version, setVersion] = useState(0);
-
   useEffect(() => {
-    const pedido = dispatch(cargarProductos({ page: pagina, size: POR_PAGINA }));
+    const pedido = dispatch(cargarProductosTienda({ page: pagina, size: POR_PAGINA }));
     return () => pedido.abort();
-  }, [dispatch, pagina, version]);
+  }, [dispatch, pagina]);
 
   function empezarEdicion(producto, campo) {
     setEdicion({
@@ -117,30 +120,37 @@ function AdminProductos() {
     }
   }
 
-  /** Baja del producto. En el backend es una baja lógica. */
-  async function borrar(producto) {
-    const confirmado = window.confirm(
-      `¿Dar de baja "${producto.name}"?\n\n` +
-        'Va a dejar de aparecer en el catálogo y se va a quitar de los carritos. ' +
-        'Las compras ya hechas no se tocan, y lo podés reactivar desde "Dados de baja".',
-    );
-    if (!confirmado) return;
+  /**
+   * El ojito: oculta el producto del catálogo o lo vuelve a mostrar.
+   *
+   * Ocultar es la baja lógica del backend (thunk darDeBaja, DELETE): deja de
+   * verse en el catálogo y se saca de los carritos, pero sigue en la base.
+   * Por eso se puede volver a mostrar (thunk reactivar, PATCH /activate) con
+   * las mismas fotos, precio y stock. En los dos casos el slice actualiza solo
+   * esa fila: no hace falta volver a pedir la tabla.
+   */
+  async function alternarVisibilidad(producto) {
+    if (producto.active) {
+      const confirmado = window.confirm(
+        `¿Ocultar "${producto.name}" del catálogo?\n\n` +
+          'Deja de verse en la tienda y se saca de los carritos. Las compras ya hechas ' +
+          'no se tocan, y lo podés volver a mostrar con el mismo ojito.',
+      );
+      if (!confirmado) return;
+    }
 
     setError('');
 
     try {
-      await dispatch(darDeBaja(producto.id)).unwrap();
-      dispatch(
-        avisar('exito', `Diste de baja ${producto.name}. Lo podés reactivar desde "Dados de baja".`),
-      );
-
-      // Si era el último producto de la página, retrocedemos una página para
-      // no quedar mirando una tabla vacía.
-      if (productos.length === 1 && pagina > 0) {
-        setPagina(pagina - 1);
+      if (producto.active) {
+        await dispatch(darDeBaja(producto.id)).unwrap();
+        dispatch(avisar('info', `${producto.name} quedó oculto: ya no se ve en el catálogo.`));
       } else {
-        setVersion(version + 1);
+        await dispatch(reactivar(producto.id)).unwrap();
+        dispatch(avisar('exito', `${producto.name} se ve de nuevo en el catálogo.`));
       }
+
+      if (edicion?.id === producto.id) setEdicion(null);
     } catch (e) {
       setError(e.message);
     }
@@ -152,19 +162,14 @@ function AdminProductos() {
         <div>
           <h1>Productos</h1>
           <p>
-            {totalProductos} {totalProductos === 1 ? 'producto publicado' : 'productos publicados'}{' '}
-            en Mesa Llena.
+            {totalProductos} {totalProductos === 1 ? 'producto' : 'productos'} en Mesa Llena. Con el
+            ojito elegís cuáles se ven en el catálogo.
           </p>
         </div>
 
-        <div className="encabezado-acciones">
-          <Link to="/admin/productos/baja" className="boton boton-borde">
-            Dados de baja
-          </Link>
-          <Link to="/admin/productos/nuevo" className="boton">
-            + Publicar producto
-          </Link>
-        </div>
+        <Link to="/admin/productos/nuevo" className="boton">
+          + Publicar producto
+        </Link>
       </div>
 
       <Aviso tipo="error" alCerrar={() => setError('')}>
@@ -212,7 +217,9 @@ function AdminProductos() {
                       edicion?.id === producto.id && edicion.campo === 'discount';
 
                     return (
-                      <tr key={producto.id}>
+                      // Los ocultos siguen en la tabla, en gris, para poder
+                      // volver a mostrarlos con el ojito.
+                      <tr key={producto.id} className={producto.active ? undefined : 'fila-oculta'}>
                         <td>
                           <div className="miniatura-tabla">
                             {imagen ? (
@@ -226,11 +233,19 @@ function AdminProductos() {
                         </td>
 
                         <td>
-                          <Link to={`/productos/${producto.id}`}>
+                          {/* Oculto no tiene página pública: el detalle daría 404 */}
+                          {producto.active ? (
+                            <Link to={`/productos/${producto.id}`}>
+                              <strong>{producto.name}</strong>
+                            </Link>
+                          ) : (
                             <strong>{producto.name}</strong>
-                          </Link>
+                          )}
                           <br />
                           <span className="texto-chico texto-gris">#{producto.id}</span>
+                          {!producto.active && (
+                            <span className="etiqueta etiqueta-oculto">Oculto</span>
+                          )}
                         </td>
 
                         <td>
@@ -278,7 +293,8 @@ function AdminProductos() {
                               type="button"
                               className="boton-texto"
                               onClick={() => empezarEdicion(producto, 'discount')}
-                              title="Editar el descuento"
+                              disabled={!producto.active}
+                              title={producto.active ? 'Editar el descuento' : 'Mostralo para poder editarlo'}
                             >
                               {producto.discount > 0 ? `${producto.discount}%` : 'sin descuento'}
                             </button>
@@ -325,7 +341,8 @@ function AdminProductos() {
                               type="button"
                               className="boton-texto"
                               onClick={() => empezarEdicion(producto, 'stock')}
-                              title="Editar el stock"
+                              disabled={!producto.active}
+                              title={producto.active ? 'Editar el stock' : 'Mostralo para poder editarlo'}
                             >
                               {producto.stock === 0 ? (
                                 <span className="etiqueta etiqueta-agotado">Agotado</span>
@@ -337,20 +354,44 @@ function AdminProductos() {
                         </td>
 
                         <td>
-                          <div className="celda-acciones">
-                            <Link
-                              to={`/admin/productos/${producto.id}/editar`}
-                              className="boton boton-borde boton-chico"
-                            >
-                              Editar
-                            </Link>
+                          <div className="celda-acciones acciones-producto">
+                            {producto.active ? (
+                              <Link
+                                to={`/admin/productos/${producto.id}/editar`}
+                                className="boton boton-borde boton-chico"
+                              >
+                                Editar
+                              </Link>
+                            ) : (
+                              <button
+                                type="button"
+                                className="boton boton-borde boton-chico"
+                                disabled
+                                title="Mostralo para poder editarlo"
+                              >
+                                Editar
+                              </button>
+                            )}
+
+                            {/* El ojito: abierto = se ve en el catálogo */}
                             <button
                               type="button"
-                              className="boton boton-peligro boton-chico"
-                              onClick={() => borrar(producto)}
+                              className={`boton-ojo ${producto.active ? '' : 'boton-ojo-apagado'}`}
+                              onClick={() => alternarVisibilidad(producto)}
                               disabled={ocupado}
+                              aria-pressed={producto.active}
+                              aria-label={
+                                producto.active
+                                  ? `Ocultar ${producto.name} del catálogo`
+                                  : `Volver a mostrar ${producto.name} en el catálogo`
+                              }
+                              title={
+                                producto.active
+                                  ? 'Se ve en el catálogo. Tocá para ocultarlo.'
+                                  : 'Oculto. Tocá para volver a mostrarlo.'
+                              }
                             >
-                              Dar de baja
+                              <Icono nombre={producto.active ? 'ojo' : 'ojoTachado'} tamanio={20} />
                             </button>
                           </div>
                         </td>

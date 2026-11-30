@@ -207,6 +207,17 @@ public class ProductServiceImpl implements ProductService {
     }
 
     /**
+     * Todos los productos, visibles y ocultos, para la tabla de la tienda.
+     * Cada uno trae "active": así la tienda ve cuáles están ocultos y los puede
+     * volver a mostrar sin salir de la tabla.
+     */
+    @Override
+    @Transactional(readOnly = true)
+    public Page<ProductResponse> getAllProducts(PageRequest pageRequest) {
+        return productRepository.findAll(pageRequest).map(ProductResponse::from);
+    }
+
+    /**
      * Deshace la baja lógica: el producto vuelve al catálogo con los mismos
      * datos, fotos, precio y stock que tenía. Lo único que no vuelve es lo que
      * se borró al darlo de baja: los ítems de los carritos.

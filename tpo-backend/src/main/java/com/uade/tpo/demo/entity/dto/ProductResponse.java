@@ -32,6 +32,13 @@ public class ProductResponse {
     /** Indica si el producto tiene stock disponible. */
     private boolean available;
 
+    /**
+     * Si se ve en el catálogo. Es false cuando la tienda lo ocultó (baja
+     * lógica). El catálogo público nunca trae ocultos; la tabla de la tienda
+     * sí, para poder volver a mostrarlos con el ojito.
+     */
+    private boolean active;
+
     private Long categoryId;
     private String categoryDescription;
 
@@ -57,6 +64,7 @@ public class ProductResponse {
                 .finalPrice(product.getFinalPrice())
                 .stock(product.getStock())
                 .available(product.isAvailable())
+                .active(Boolean.TRUE.equals(product.getActive()))
                 .categoryId(product.getCategory().getId())
                 .categoryDescription(product.getCategory().getDescription())
                 .minPlayers(product.getMinPlayers())

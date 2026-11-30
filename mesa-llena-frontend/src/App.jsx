@@ -32,7 +32,6 @@ import MisCompras from './views/MisCompras';
 import DetalleCompra from './views/DetalleCompra';
 import NoEncontrado from './views/NoEncontrado';
 import AdminProductos from './views/admin/AdminProductos';
-import AdminProductosBaja from './views/admin/AdminProductosBaja';
 import FormularioProducto from './views/admin/FormularioProducto';
 import AdminCategorias from './views/admin/AdminCategorias';
 import AdminUsuarios from './views/admin/AdminUsuarios';
@@ -143,14 +142,6 @@ function App() {
             element={
               <RutaProtegida rol="ADMIN">
                 <AdminProductos />
-              </RutaProtegida>
-            }
-          />
-          <Route
-            path="/admin/productos/baja"
-            element={
-              <RutaProtegida rol="ADMIN">
-                <AdminProductosBaja />
               </RutaProtegida>
             }
           />

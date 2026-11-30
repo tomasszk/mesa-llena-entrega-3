@@ -1516,6 +1516,54 @@ legend.filtros-titulo { float: left; width: 100%; }
 
 .orden:hover .orden-ver { text-decoration: underline; }
 
+/* --- El ojito de la tabla de productos: visible / oculto --- */
+.boton-ojo {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 2px solid var(--turquesa);
+  border-radius: 50%;
+  background: var(--turquesa-suave);
+  color: var(--petroleo);
+  cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s, transform .15s;
+}
+
+.boton-ojo:hover:not(:disabled) {
+  background: var(--turquesa);
+  color: var(--blanco);
+  transform: scale(1.08);
+}
+
+/* Oculto: gris, y al pasar el mouse invita a prenderlo */
+.boton-ojo-apagado {
+  border-color: var(--gris-suave);
+  background: var(--offwhite);
+  color: var(--gris-texto);
+}
+
+.boton-ojo-apagado:hover:not(:disabled) {
+  border-color: var(--petroleo);
+  background: var(--petroleo);
+}
+
+.boton-ojo:disabled { opacity: .5; cursor: not-allowed; }
+
+/* La fila de un producto oculto queda en gris, salvo los botones */
+.fila-oculta td:not(:last-child) { opacity: .5; }
+
+.etiqueta-oculto {
+  margin-left: .4rem;
+  background: var(--gris-suave);
+  color: var(--gris-texto);
+}
+
+.celda-acciones { align-items: center; }
+
+/* Editar y el ojito, siempre en la misma línea */
+.acciones-producto { flex-wrap: nowrap; }
+
 /* --- Ventas (panel de la tienda) --- */
 .lista-ventas { display: flex; flex-direction: column; gap: 1rem; }
 

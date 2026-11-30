@@ -301,6 +301,7 @@ void laTiendaSiPuedePublicarYAdministrarProductos() {
     assertThat(rest.getForEntity("/products/" + id, Map.class).getStatusCode())
             .isEqualTo(HttpStatus.NOT_FOUND);
     assertThat(idsDadosDeBaja(admin)).contains(id);
+    assertThat(activoEnLaTablaDeLaTienda(admin, id)).isFalse();
 
     // Reactivado: vuelve al catálogo con lo que tenía (el stock de 20 y el 25% de descuento).
     ResponseEntity<Map> reactivado = conToken(admin, HttpMethod.PATCH, "/products/" + id + "/activate", null);
@@ -311,6 +312,7 @@ void laTiendaSiPuedePublicarYAdministrarProductos() {
     assertThat(rest.getForEntity("/products/" + id, Map.class).getStatusCode())
             .isEqualTo(HttpStatus.OK);
     assertThat(idsDadosDeBaja(admin)).doesNotContain(id);
+    assertThat(activoEnLaTablaDeLaTienda(admin, id)).isTrue();
 
     // Reactivar algo que ya está publicado no es un error.
     assertThat(conToken(admin, HttpMethod.PATCH, "/products/" + id + "/activate", null)
@@ -330,9 +332,27 @@ void laTiendaSiPuedePublicarYAdministrarProductos() {
                 .toList();
     }
 
+    /** El "active" del producto en GET /products/all, la tabla de la tienda (con los ocultos). */
+    @SuppressWarnings({ "rawtypes", "unchecked" })
+    private boolean activoEnLaTablaDeLaTienda(String token, Object id) {
+        ResponseEntity<Map> response = conToken(token, HttpMethod.GET, "/products/all?page=0&size=100", null);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        return ((List<Map<String, Object>>) response.getBody().get("content")).stream()
+                .filter(producto -> producto.get("id").equals(id))
+                .map(producto -> (Boolean) producto.get("active"))
+                .findFirst()
+                .orElseThrow();
+    }
+
     @SuppressWarnings("rawtypes")
     @Test
     void soloLaTiendaVeYReactivaLosProductosDadosDeBaja() {
+        // La tabla de la tienda, con los ocultos, tampoco es pública.
+        assertThat(conToken(null, HttpMethod.GET, "/products/all", null)
+                .getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(conToken(tokenComprador(), HttpMethod.GET, "/products/all", null)
+                .getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+
         // Sin token: 401. Con la cuenta de un comprador: 403.
         assertThat(conToken(null, HttpMethod.GET, "/products/inactive", null)
                 .getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);

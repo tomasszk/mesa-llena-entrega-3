@@ -71,7 +71,7 @@ src/
 │   ├── store.js          configureStore con todos los reducers
 │   ├── authSlice.js      La sesión (User)
 │   ├── usuariosSlice.js  La administración de cuentas (User, vista ADMIN)
-│   ├── productosSlice.js Catálogo, detalle, gestión y dados de baja (Product)
+│   ├── productosSlice.js Catálogo, detalle y gestión, con el ojito (Product)
 │   ├── categoriasSlice.js Las categorías (Category)
 │   ├── carritoSlice.js   El carrito (Cart)
 │   ├── ordenesSlice.js   Historial, detalle y pago (Order)
@@ -91,7 +91,7 @@ src/
 │
 ├── components/       Piezas reutilizables (navbar, tarjetas, avisos...)
 └── views/            Una por pantalla
-    └── admin/        Las del panel de la tienda (productos, dados de baja, ventas...)
+    └── admin/        Las del panel de la tienda (productos, ventas, categorías...)
 ```
 
 ## Las vistas
@@ -106,8 +106,7 @@ src/
 | `/pagar` | comprador | Paso 2: pago simulado con tarjeta y checkout |
 | `/mis-compras` | comprador | Historial de compras |
 | `/mis-compras/:id` | comprador | Paso 3: comprobante con el detalle y el pago |
-| `/admin/productos` | tienda | Listado, stock, descuentos y baja |
-| `/admin/productos/baja` | tienda | Productos dados de baja y botón para reactivarlos |
+| `/admin/productos` | tienda | Listado (con los ocultos), stock, descuentos y el ojito para ocultar o mostrar |
 | `/admin/ventas` | tienda | Todas las compras: pedido, fecha, comprador, total y productos |
 | `/admin/productos/nuevo` | tienda | Publicar un producto con sus fotos |
 | `/admin/productos/:id/editar` | tienda | Modificar la publicación |
@@ -176,8 +175,8 @@ veces lo mismo:
   pidiendo), no sale ningún pedido.
 - Cuando una acción del backend ya devuelve el dato actualizado, el slice lo usa en
   vez de volver a pedirlo: el carrito después de agregar, el producto después de
-  cambiar stock o descuento, la orden después de pagar, la lista de dados de baja
-  después de reactivar.
+  cambiar stock o descuento, la orden después de pagar, y la fila del producto
+  después de ocultarlo o mostrarlo con el ojito.
 - El comprobante busca la orden en el store (`buscarOrden`): la que se acaba de pagar
   o una de la página de "Mis compras". `cargarOrden` tiene un `condition` y solo va
   al backend si alguien escribe la dirección a mano.

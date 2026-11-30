@@ -2,8 +2,9 @@
    Catálogo y gestión de productos  ->  /products
    --------------------------------------------------------------------------
    Los GET son públicos: se puede mirar el catálogo sin estar registrado.
-   El alta, la modificación, el stock, el descuento, la baja y la reactivación
-   son solo del ADMIN, y por eso esas funciones mandan el token
+   La tabla de la tienda, el alta, la modificación, el stock, el descuento y
+   el ojito (ocultar y volver a mostrar) son solo del ADMIN, y por eso esas
+   funciones mandan el token
    (conToken = true). El parámetro "senal" sirve para cancelar la request
    (está explicado en cliente.js).
    ========================================================================== */
@@ -137,25 +138,25 @@ export function actualizarDescuento(id, discount) {
 }
 
 /**
- * Baja de un producto (solo ADMIN).
- * En el backend es una baja lógica (active = false): el producto desaparece
- * del catálogo pero las órdenes viejas que lo incluyen siguen intactas.
+ * La tabla de la tienda (solo ADMIN): todos los productos, también los
+ * ocultos. Cada uno trae "active", que es lo que dibuja el ojito.
+ */
+export function obtenerProductosTienda({ page = 0, size = 15 } = {}, senal) {
+  return get(`/products/all?page=${page}&size=${size}`, true, senal);
+}
+
+/**
+ * Ocultar un producto (solo ADMIN): es la baja del enunciado. En el backend
+ * es una baja lógica (active = false): el producto sale del catálogo, pero
+ * las órdenes viejas que lo incluyen siguen intactas.
  */
 export function eliminarProducto(id) {
   return eliminar(`/products/${id}`, true);
 }
 
 /**
- * Los productos dados de baja (solo ADMIN). Devuelve una lista, no un Page:
- * son los pocos que la tienda sacó del catálogo.
- */
-export function obtenerProductosDeBaja(senal) {
-  return get('/products/inactive', true, senal);
-}
-
-/**
- * Reactivar un producto dado de baja (solo ADMIN): vuelve al catálogo con las
- * mismas fotos, precio y stock que tenía. No lleva body.
+ * Volver a mostrar un producto oculto (solo ADMIN): vuelve al catálogo con
+ * las mismas fotos, precio y stock que tenía. No lleva body.
  */
 export function reactivarProducto(id) {
   return patch(`/products/${id}/activate`, undefined, true);

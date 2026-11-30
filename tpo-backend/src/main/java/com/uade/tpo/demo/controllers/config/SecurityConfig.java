@@ -52,11 +52,13 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/auth/**").permitAll()
                         .requestMatchers("/error/**").permitAll()
 
-                        // Los productos dados de baja no son parte del catálogo:
-                        // la lista es solo de la tienda. Tiene que ir ANTES que
-                        // el GET público de /products/**, porque Spring aplica la
+                        // Los productos ocultos (dados de baja) no son parte del
+                        // catálogo: la tabla con todos y la lista de ocultos son
+                        // solo de la tienda. Tienen que ir ANTES que el GET
+                        // público de /products/**, porque Spring aplica la
                         // primera regla que coincide.
-                        .requestMatchers(HttpMethod.GET, "/products/inactive").hasAuthority(Role.ADMIN.name())
+                        .requestMatchers(HttpMethod.GET, "/products/all", "/products/inactive")
+                        .hasAuthority(Role.ADMIN.name())
 
                         // Catálogo público: home, filtros y detalle del producto.
                         // Se navega sin estar registrado.

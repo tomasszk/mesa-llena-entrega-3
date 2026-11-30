@@ -1,14 +1,13 @@
 /* ==========================================================================
    productosSlice - el catálogo y la gestión de productos (entidad Product)
    --------------------------------------------------------------------------
-   Guarda cuatro cosas:
+   Guarda tres cosas:
    - "lista": la página de productos que se está viendo. La usan el catálogo
-     y la tabla del panel de la tienda (nunca están las dos a la vez).
+     (solo los visibles) y la tabla del panel de la tienda (también los
+     ocultos, para el ojito). Nunca están las dos a la vez.
    - "detalle": el producto abierto en su página, con sus "relacionados".
-   - "dadosDeBaja": los productos que la tienda sacó del catálogo, para
-     poder reactivarlos.
    - "ocupado": si hay una operación de la tienda en curso (stock,
-     descuento, baja, reactivación, alta o edición), para bloquear los
+     descuento, ocultar o mostrar, alta o edición), para bloquear los
      botones.
 
    Los thunks de carga le pasan a axios la "signal" que les da
@@ -48,9 +47,13 @@ export const cargarRelacionados = createAsyncThunk(
   },
 );
 
-/** Los productos dados de baja (solo la tienda). */
-export const cargarDadosDeBaja = createAsyncThunk('productos/cargarDadosDeBaja', (_, { signal }) =>
-  api.obtenerProductosDeBaja(signal),
+/**
+ * La tabla de la tienda: todos los productos, también los ocultos, cada uno
+ * con "active" (solo ADMIN). Va a la misma "lista" que el catálogo.
+ */
+export const cargarProductosTienda = createAsyncThunk(
+  'productos/cargarTienda',
+  ({ page, size }, { signal }) => api.obtenerProductosTienda({ page, size }, signal),
 );
 
 /* --------------------------- Gestión (ADMIN) --------------------------- */
@@ -71,15 +74,15 @@ export const cambiarDescuento = createAsyncThunk('productos/cambiarDescuento', (
   api.actualizarDescuento(id, discount),
 );
 
-/** Baja lógica: devolvemos el id para sacarlo de la lista. */
+/** Ocultar (baja lógica): devolvemos el id para marcar esa fila como oculta. */
 export const darDeBaja = createAsyncThunk('productos/darDeBaja', async (id) => {
   await api.eliminarProducto(id);
   return id;
 });
 
 /**
- * Deshace la baja lógica: el producto vuelve al catálogo con las mismas
- * fotos, precio y stock. El backend devuelve el producto reactivado.
+ * Volver a mostrar: deshace la baja lógica y el producto vuelve al catálogo
+ * con las mismas fotos, precio y stock. El backend devuelve el producto.
  */
 export const reactivar = createAsyncThunk('productos/reactivar', (id) =>
   api.reactivarProducto(id),
@@ -108,10 +111,6 @@ const productosSlice = createSlice({
     errorDetalle: null,
     relacionados: [],
 
-    dadosDeBaja: [],
-    cargandoDadosDeBaja: false,
-    errorDadosDeBaja: null,
-
     ocupado: false,
   },
   reducers: {},
@@ -122,25 +121,16 @@ const productosSlice = createSlice({
        * cancela (abort) el pedido viejo al volver a ejecutar su useEffect.
        * El pedido cancelado termina en "rejected" con meta.aborted: lo
        * ignoramos, así una respuesta vieja nunca pisa a la nueva.
+       *
+       * La tabla de la tienda (cargarProductosTienda) llena la misma lista,
+       * así que usa los mismos tres reducers.
        */
-      .addCase(cargarProductos.pending, (state) => {
-        state.cargando = true;
-        state.error = null;
-      })
-      .addCase(cargarProductos.fulfilled, (state, action) => {
-        state.cargando = false;
-        // El backend devuelve un Page de Spring: los productos están en content.
-        state.lista = action.payload.content ?? [];
-        state.totalPaginas = action.payload.totalPages ?? 0;
-        state.totalElementos = action.payload.totalElements ?? 0;
-      })
-      .addCase(cargarProductos.rejected, (state, action) => {
-        if (action.meta.aborted) return;
-        state.cargando = false;
-        state.error = action.error.message;
-        state.lista = [];
-        state.totalElementos = null;
-      })
+      .addCase(cargarProductos.pending, listaPedida)
+      .addCase(cargarProductos.fulfilled, listaRecibida)
+      .addCase(cargarProductos.rejected, listaFallida)
+      .addCase(cargarProductosTienda.pending, listaPedida)
+      .addCase(cargarProductosTienda.fulfilled, listaRecibida)
+      .addCase(cargarProductosTienda.rejected, listaFallida)
 
       // Detalle
       .addCase(cargarProducto.pending, (state) => {
@@ -170,30 +160,13 @@ const productosSlice = createSlice({
       // producto actualizado: lo reemplazamos en la lista sin pedirla de nuevo.
       .addCase(cambiarStock.fulfilled, reemplazarEnLista)
       .addCase(cambiarDescuento.fulfilled, reemplazarEnLista)
+      // El ojito. Ocultar responde 204 (sin cuerpo): marcamos la fila como
+      // oculta. Mostrar devuelve el producto: lo ponemos en su lugar.
       .addCase(darDeBaja.fulfilled, (state, action) => {
-        state.lista = state.lista.filter((p) => p.id !== action.payload);
-        if (state.totalElementos) state.totalElementos -= 1;
+        const producto = state.lista.find((p) => p.id === action.payload);
+        if (producto) producto.active = false;
       })
-
-      // Dados de baja
-      .addCase(cargarDadosDeBaja.pending, (state) => {
-        state.cargandoDadosDeBaja = true;
-        state.errorDadosDeBaja = null;
-      })
-      .addCase(cargarDadosDeBaja.fulfilled, (state, action) => {
-        state.cargandoDadosDeBaja = false;
-        state.dadosDeBaja = action.payload ?? [];
-      })
-      .addCase(cargarDadosDeBaja.rejected, (state, action) => {
-        if (action.meta.aborted) return;
-        state.cargandoDadosDeBaja = false;
-        state.errorDadosDeBaja = action.error.message;
-      })
-
-      // Reactivado: sale de la lista de dados de baja sin volver a pedirla.
-      .addCase(reactivar.fulfilled, (state, action) => {
-        state.dadosDeBaja = state.dadosDeBaja.filter((p) => p.id !== action.payload.id);
-      });
+      .addCase(reactivar.fulfilled, reemplazarEnLista);
 
     /*
      * "ocupado" mientras corre cualquier operación de la tienda.
@@ -216,6 +189,28 @@ const productosSlice = createSlice({
       });
   },
 });
+
+/* Reducers de la lista, compartidos por el catálogo y la tabla de la tienda. */
+function listaPedida(state) {
+  state.cargando = true;
+  state.error = null;
+}
+
+function listaRecibida(state, action) {
+  state.cargando = false;
+  // El backend devuelve un Page de Spring: los productos están en content.
+  state.lista = action.payload.content ?? [];
+  state.totalPaginas = action.payload.totalPages ?? 0;
+  state.totalElementos = action.payload.totalElements ?? 0;
+}
+
+function listaFallida(state, action) {
+  if (action.meta.aborted) return;
+  state.cargando = false;
+  state.error = action.error.message;
+  state.lista = [];
+  state.totalElementos = null;
+}
 
 /** Reducer compartido: pone el producto que vino del backend en su lugar. */
 function reemplazarEnLista(state, action) {

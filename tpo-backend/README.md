@@ -31,7 +31,7 @@ se registran son compradores.
 | Publicación con descripción, categoría y precio | ✅ |
 | Manejo de stock y descuentos individuales | ✅ |
 | Baja de producto | ✅ |
-| Reactivar un producto dado de baja, sin cargarlo de nuevo (pedido en la corrección) | ✅ |
+| Ocultar y volver a mostrar un producto (el "ojito"), sin cargarlo de nuevo (pedido en la corrección) | ✅ |
 | Ventas: la tienda ve todas las compras, con el comprador y el detalle (extra) | ✅ |
 | Interfaz de usuario dinámica (frontend) | ✅ |
 
@@ -218,7 +218,7 @@ Está todo en **`controllers/config/SecurityConfig.java`**:
 | Pública | `GET /products`, `GET /products/{id}`, filtros | cualquiera, sin token |
 | Pública | `GET /categories`, `GET /categories/{id}` | cualquiera, sin token |
 | Tienda | `POST/PUT/PATCH/DELETE /products/**` | sólo **ADMIN** |
-| Tienda | `GET /products/inactive` (productos dados de baja) | sólo **ADMIN** |
+| Tienda | `GET /products/all` (todos, también los ocultos) y `GET /products/inactive` (solo los ocultos) | sólo **ADMIN** |
 | Tienda | `POST /categories` | sólo **ADMIN** |
 | Tienda | `/users/**` (administración de cuentas) | sólo **ADMIN** |
 | Tienda | `GET /orders` (ventas: las compras de todos) | sólo **ADMIN** |
@@ -295,9 +295,10 @@ Base: `http://localhost:4002`
 | PUT | `/products/{id}` | Modificar |
 | PATCH | `/products/{id}/stock` | Manejo de stock |
 | PATCH | `/products/{id}/discount` | Descuento individual |
-| DELETE | `/products/{id}` | Baja (lógica) |
-| GET | `/products/inactive` | Productos dados de baja |
-| PATCH | `/products/{id}/activate` | Reactivar un producto dado de baja |
+| GET | `/products/all?page=0&size=15` | Todos los productos, también los ocultos (cada uno trae `active`) |
+| DELETE | `/products/{id}` | Ocultar: baja lógica, sale del catálogo y de los carritos |
+| PATCH | `/products/{id}/activate` | Volver a mostrar un producto oculto |
+| GET | `/products/inactive` | Solo los productos ocultos |
 | POST | `/categories` | Crear categoría |
 
 El alta y la modificación de productos utilizan `multipart/form-data`.
@@ -527,9 +528,9 @@ falta ni tabla ni repositorio de roles. Con eso desapareció el ManyToMany
   `equals`/`toString` que recorre las dos puntas de cada relación y desborda la pila.
 - **Baja lógica del producto.** Borrarlo de verdad rompería las órdenes que ya lo
   referencian: se marca `active = false` y desaparece del catálogo. Como sigue en la
-  base, la tienda lo ve en `GET /products/inactive` y lo puede volver a publicar con
-  `PATCH /products/{id}/activate`, con las mismas fotos, precio y stock, sin cargarlo
-  de nuevo.
+  base, la tienda lo sigue viendo en su tabla (`GET /products/all`, con `active`) y lo
+  vuelve a mostrar con el ojito (`PATCH /products/{id}/activate`), con las mismas fotos,
+  precio y stock, sin cargarlo de nuevo.
 - **`@BatchSize` en las fotos y en la categoría.** Sin eso, listar 8 productos hacía 13
   consultas: una para los productos, una por cada categoría y una por las fotos de cada
   producto (el problema de las "N+1 consultas"). Ahora son 3, una por tabla.

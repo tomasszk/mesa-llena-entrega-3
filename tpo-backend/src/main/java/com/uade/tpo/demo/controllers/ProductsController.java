@@ -144,6 +144,24 @@ public class ProductsController {
     }
 
     /**
+     * La tabla de la tienda: todos los productos, también los ocultos (cada uno
+     * con "active"). Solo ADMIN: la regla está en SecurityConfig. El catálogo
+     * público sigue siendo GET /products, que nunca trae ocultos.
+     */
+    @GetMapping("/all")
+    public ResponseEntity<Page<ProductResponse>> getAllProducts(
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size) {
+
+        Sort orden = Sort.by("id").ascending();
+        PageRequest pageRequest = (page == null || size == null)
+                ? PageRequest.of(0, Integer.MAX_VALUE, orden)
+                : PageRequest.of(page, size, orden);
+
+        return ResponseEntity.ok(productService.getAllProducts(pageRequest));
+    }
+
+    /**
      * Productos dados de baja. No son parte del catálogo: solo los ve la tienda,
      * para decidir cuál vuelve a publicar (la regla está en SecurityConfig).
      *
