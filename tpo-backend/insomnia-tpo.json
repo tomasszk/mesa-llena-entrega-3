@@ -1,0 +1,3360 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-09-02T12:00:00.000Z",
+  "__export_source": "tpo-aplicaciones-interactivas",
+  "resources": [
+    {
+      "_id": "wrk_tpo",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "TPO - E-commerce de juegos de mesa",
+      "description": "API REST del TPO de Aplicaciones Interactivas.\n\nPara ejecutar esta colección, iniciar el backend con app.seed-demo-data=false y una base recién creada. La cuenta de la tienda existe desde el arranque y todo lo demás (categorías, productos y compradores) se crea desde acá, corriendo las carpetas en orden de la 00 a la 08.\n\nCOMO EMPEZAR:\n1) Configurar app.seed-demo-data=false y levantar el backend (puerto 4002) con la base recién creada.\n2) Carpeta 00 -> 'Login TIENDA'. Copiar el access_token y pegarlo en la variable token_admin del Base Environment.\n3) Carpeta 00 -> 'Registrar comprador'. Copiar su token en token_user.\n4) Seguir con las carpetas 01, 02, 03... en orden.\n\nPara editar las variables: menu del environment (arriba a la izquierda) -> Base Environment.\n\nLas requests que empiezan con [400], [401], [403], [404], [409] o [204] fallan A PROPÓSITO: son las validaciones de negocio y las reglas de seguridad.",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_base",
+      "_type": "environment",
+      "parentId": "wrk_tpo",
+      "name": "Base Environment",
+      "data": {
+        "token_admin": "PEGAR_ACA_EL_TOKEN_DE_LA_TIENDA",
+        "token_user": "PEGAR_ACA_EL_TOKEN_DEL_COMPRADOR"
+      },
+      "dataPropertyOrder": {
+        "&": [
+          "token_admin",
+          "token_user"
+        ]
+      },
+      "metaSortKey": 1,
+      "color": null,
+      "isPrivate": false
+    },
+    {
+      "_id": "f0",
+      "_type": "request_group",
+      "parentId": "wrk_tpo",
+      "name": "00 - Autenticación (empezar acá)",
+      "description": "",
+      "environment": {},
+      "metaSortKey": 1000
+    },
+    {
+      "_id": "f1",
+      "_type": "request_group",
+      "parentId": "wrk_tpo",
+      "name": "01 - Categorías (las crea la TIENDA)",
+      "description": "",
+      "environment": {},
+      "metaSortKey": 2000
+    },
+    {
+      "_id": "f2",
+      "_type": "request_group",
+      "parentId": "wrk_tpo",
+      "name": "02 - Cargar el catálogo (TIENDA)",
+      "description": "",
+      "environment": {},
+      "metaSortKey": 3000
+    },
+    {
+      "_id": "f3",
+      "_type": "request_group",
+      "parentId": "wrk_tpo",
+      "name": "03 - Catálogo público (sin token)",
+      "description": "",
+      "environment": {},
+      "metaSortKey": 4000
+    },
+    {
+      "_id": "f4",
+      "_type": "request_group",
+      "parentId": "wrk_tpo",
+      "name": "04 - Sin token no se pasa",
+      "description": "",
+      "environment": {},
+      "metaSortKey": 5000
+    },
+    {
+      "_id": "f5",
+      "_type": "request_group",
+      "parentId": "wrk_tpo",
+      "name": "05 - Gestión de productos (TIENDA)",
+      "description": "",
+      "environment": {},
+      "metaSortKey": 6000
+    },
+    {
+      "_id": "f6",
+      "_type": "request_group",
+      "parentId": "wrk_tpo",
+      "name": "06 - Carrito (COMPRADOR)",
+      "description": "",
+      "environment": {},
+      "metaSortKey": 7000
+    },
+    {
+      "_id": "f7",
+      "_type": "request_group",
+      "parentId": "wrk_tpo",
+      "name": "07 - Checkout y órdenes (COMPRADOR)",
+      "description": "",
+      "environment": {},
+      "metaSortKey": 8000
+    },
+    {
+      "_id": "f8",
+      "_type": "request_group",
+      "parentId": "wrk_tpo",
+      "name": "08 - Administración de cuentas (TIENDA)",
+      "description": "",
+      "environment": {},
+      "metaSortKey": 9000
+    },
+    {
+      "_id": "f9",
+      "_type": "request_group",
+      "parentId": "wrk_tpo",
+      "name": "09 - Ventas (TIENDA)",
+      "description": "Todas las compras de todos los compradores, con quién compró y el detalle. Correr después de la carpeta 07, así hay ventas para mostrar.",
+      "environment": {},
+      "metaSortKey": 10000
+    },
+    {
+      "_id": "req_001",
+      "_type": "request",
+      "parentId": "f0",
+      "name": "Login TIENDA (copiar token a token_admin)",
+      "description": "200. La cuenta de la tienda es la única que existe al arrancar: la crea AdminBootstrap porque el registro público siempre da rol USER.\n\nCopiar el access_token SIN comillas y pegarlo en token_admin.",
+      "method": "POST",
+      "url": "http://localhost:4002/api/v1/auth/authenticate",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 100,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"admin@juegosdemesa.com\",\n  \"password\": \"admin1234\"\n}"
+      }
+    },
+    {
+      "_id": "req_002",
+      "_type": "request",
+      "parentId": "f0",
+      "name": "Registrar comprador (copiar token a token_user)",
+      "description": "200. Devuelve el token ya listo. Fijarse que role viene SIEMPRE en USER: el registro no deja elegir rol. Además le crea el carrito en el acto.\n\nCopiar el access_token y pegarlo en token_user.",
+      "method": "POST",
+      "url": "http://localhost:4002/api/v1/auth/register",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 200,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"username\": \"sofia\",\n  \"email\": \"sofia@mail.com\",\n  \"password\": \"123456\",\n  \"name\": \"Sofia\",\n  \"surname\": \"Gomez\"\n}"
+      }
+    },
+    {
+      "_id": "req_003",
+      "_type": "request",
+      "parentId": "f0",
+      "name": "Registrar un segundo comprador",
+      "description": "200. Sirve después para probar que un comprador no ve las órdenes de otro.",
+      "method": "POST",
+      "url": "http://localhost:4002/api/v1/auth/register",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 300,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"username\": \"martin\",\n  \"email\": \"martin@mail.com\",\n  \"password\": \"123456\",\n  \"name\": \"Martin\",\n  \"surname\": \"Alvarez\"\n}"
+      }
+    },
+    {
+      "_id": "req_004",
+      "_type": "request",
+      "parentId": "f0",
+      "name": "Login COMPRADOR",
+      "description": "200. Devuelve un token nuevo cada vez que se llama.",
+      "method": "POST",
+      "url": "http://localhost:4002/api/v1/auth/authenticate",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 400,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"sofia@mail.com\",\n  \"password\": \"123456\"\n}"
+      }
+    },
+    {
+      "_id": "req_005",
+      "_type": "request",
+      "parentId": "f0",
+      "name": "[409] Registrar el mismo email dos veces",
+      "description": "409 Conflict. El email es único.",
+      "method": "POST",
+      "url": "http://localhost:4002/api/v1/auth/register",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 500,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"username\": \"sofia2\",\n  \"email\": \"sofia@mail.com\",\n  \"password\": \"123456\",\n  \"name\": \"Sofia\",\n  \"surname\": \"Gomez\"\n}"
+      }
+    },
+    {
+      "_id": "req_006",
+      "_type": "request",
+      "parentId": "f0",
+      "name": "[400] Registro con datos inválidos",
+      "description": "400 con el detalle de cada campo mal.",
+      "method": "POST",
+      "url": "http://localhost:4002/api/v1/auth/register",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 600,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"username\": \"\",\n  \"email\": \"esto-no-es-un-mail\",\n  \"password\": \"123\"\n}"
+      }
+    },
+    {
+      "_id": "req_007",
+      "_type": "request",
+      "parentId": "f0",
+      "name": "[401] Login con contraseña incorrecta",
+      "description": "401. Mensaje genérico a propósito: no aclara si fallo el email o la contraseña.",
+      "method": "POST",
+      "url": "http://localhost:4002/api/v1/auth/authenticate",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 700,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"sofia@mail.com\",\n  \"password\": \"equivocada\"\n}"
+      }
+    },
+    {
+      "_id": "req_008",
+      "_type": "request",
+      "parentId": "f1",
+      "name": "Crear categoría Estrategia",
+      "description": "201. Queda con id 1.",
+      "method": "POST",
+      "url": "http://localhost:4002/categories",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 800,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"description\": \"Estrategia\"\n}"
+      }
+    },
+    {
+      "_id": "req_009",
+      "_type": "request",
+      "parentId": "f1",
+      "name": "Crear categoría Familiar",
+      "description": "201. Queda con id 2.",
+      "method": "POST",
+      "url": "http://localhost:4002/categories",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 900,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"description\": \"Familiar\"\n}"
+      }
+    },
+    {
+      "_id": "req_010",
+      "_type": "request",
+      "parentId": "f1",
+      "name": "Crear categoría Cartas",
+      "description": "201. Queda con id 3.",
+      "method": "POST",
+      "url": "http://localhost:4002/categories",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 1000,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"description\": \"Cartas\"\n}"
+      }
+    },
+    {
+      "_id": "req_011",
+      "_type": "request",
+      "parentId": "f1",
+      "name": "Crear categoría Party games",
+      "description": "201. Queda con id 4.",
+      "method": "POST",
+      "url": "http://localhost:4002/categories",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 1100,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"description\": \"Party games\"\n}"
+      }
+    },
+    {
+      "_id": "req_012",
+      "_type": "request",
+      "parentId": "f1",
+      "name": "[403] Un comprador intenta crear categoría",
+      "description": "403. Está autenticado pero no autorizado: crear categorías es solo del ADMIN.",
+      "method": "POST",
+      "url": "http://localhost:4002/categories",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_user }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 1200,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"description\": \"Pirata\"\n}"
+      }
+    },
+    {
+      "_id": "req_013",
+      "_type": "request",
+      "parentId": "f1",
+      "name": "[400] Categoría duplicada",
+      "description": "400. La categoría que se intenta agregar esta duplicada.",
+      "method": "POST",
+      "url": "http://localhost:4002/categories",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 1300,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"description\": \"Estrategia\"\n}"
+      }
+    },
+    {
+      "_id": "req_014",
+      "_type": "request",
+      "parentId": "f1",
+      "name": "Listar categorías (paginado)",
+      "description": "200 sin token. Ejemplo de paginado público de categorías.",
+      "method": "GET",
+      "url": "http://localhost:4002/categories?page=0&size=10",
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 1400,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_015",
+      "_type": "request",
+      "parentId": "f1",
+      "name": "Categoría por id",
+      "description": "200 sin token.",
+      "method": "GET",
+      "url": "http://localhost:4002/categories/1",
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 1500,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_016",
+      "_type": "request",
+      "parentId": "f1",
+      "name": "[204] Categoría inexistente",
+      "description": "204 No Content. La operación finaliza correctamente sin devolver contenido.",
+      "method": "GET",
+      "url": "http://localhost:4002/categories/9999",
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 1600,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_017",
+      "_type": "request",
+      "parentId": "f2",
+      "name": "Alta: Catan",
+      "description": "201. Producto 1, con dos fotos.",
+      "method": "POST",
+      "url": "http://localhost:4002/products",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "multipart/form-data"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 1700,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {
+            "name": "name",
+            "value": "Catan",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "description",
+            "value": "Juego de estrategia y negociación para 3 a 4 jugadores. Edición en español.",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "price",
+            "value": "54999",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "stock",
+            "value": "12",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "discount",
+            "value": "0",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "categoryId",
+            "value": "1",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "images",
+            "value": "",
+            "description": "",
+            "disabled": false,
+            "fileName": "",
+            "type": "file"
+          },
+          {
+            "name": "images",
+            "value": "",
+            "description": "",
+            "disabled": false,
+            "fileName": "",
+            "type": "file"
+          }
+        ]
+      }
+    },
+    {
+      "_id": "req_018",
+      "_type": "request",
+      "parentId": "f2",
+      "name": "Alta: Carcassonne (15% off)",
+      "description": "201. Producto 2. Ver finalPrice: 42500 con 15% = 36125.",
+      "method": "POST",
+      "url": "http://localhost:4002/products",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "multipart/form-data"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 1800,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {
+            "name": "name",
+            "value": "Carcassonne",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "description",
+            "value": "Juego de colocación de losetas. Incluye la expansión Rio.",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "price",
+            "value": "42500",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "stock",
+            "value": "7",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "discount",
+            "value": "15",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "categoryId",
+            "value": "1",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "images",
+            "value": "",
+            "description": "",
+            "disabled": false,
+            "fileName": "",
+            "type": "file"
+          }
+        ]
+      }
+    },
+    {
+      "_id": "req_019",
+      "_type": "request",
+      "parentId": "f2",
+      "name": "Alta: Dixit",
+      "description": "201. Producto 3, con poco stock.",
+      "method": "POST",
+      "url": "http://localhost:4002/products",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "multipart/form-data"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 1900,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {
+            "name": "name",
+            "value": "Dixit",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "description",
+            "value": "Juego de cartas ilustradas y asociación de ideas para toda la familia.",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "price",
+            "value": "61000",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "stock",
+            "value": "4",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "discount",
+            "value": "0",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "categoryId",
+            "value": "2",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "images",
+            "value": "",
+            "description": "",
+            "disabled": false,
+            "fileName": "",
+            "type": "file"
+          }
+        ]
+      }
+    },
+    {
+      "_id": "req_020",
+      "_type": "request",
+      "parentId": "f2",
+      "name": "Alta: Uno (SIN stock)",
+      "description": "201. Producto 4, con stock 0 a propósito: sirve para probar que no se puede agregar al carrito.",
+      "method": "POST",
+      "url": "http://localhost:4002/products",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "multipart/form-data"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 2000,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {
+            "name": "name",
+            "value": "Uno",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "description",
+            "value": "El clásico juego de cartas. Mazo de 108 cartas.",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "price",
+            "value": "8900",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "stock",
+            "value": "0",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "discount",
+            "value": "0",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "categoryId",
+            "value": "3",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "images",
+            "value": "",
+            "description": "",
+            "disabled": false,
+            "fileName": "",
+            "type": "file"
+          }
+        ]
+      }
+    },
+    {
+      "_id": "req_021",
+      "_type": "request",
+      "parentId": "f2",
+      "name": "Alta: Virus! (20% off)",
+      "description": "201. Producto 5. 15400 con 20% = 12320.",
+      "method": "POST",
+      "url": "http://localhost:4002/products",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "multipart/form-data"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 2100,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {
+            "name": "name",
+            "value": "Virus!",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "description",
+            "value": "Juego de cartas rapido para 2 a 6 jugadores.",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "price",
+            "value": "15400",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "stock",
+            "value": "25",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "discount",
+            "value": "20",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "categoryId",
+            "value": "3",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "images",
+            "value": "",
+            "description": "",
+            "disabled": false,
+            "fileName": "",
+            "type": "file"
+          }
+        ]
+      }
+    },
+    {
+      "_id": "req_022",
+      "_type": "request",
+      "parentId": "f2",
+      "name": "[403] Un comprador intenta publicar",
+      "description": "403. Autenticado pero sin permisos de tienda.",
+      "method": "POST",
+      "url": "http://localhost:4002/products",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "multipart/form-data"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_user }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 2200,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {
+            "name": "name",
+            "value": "Juego pirata",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "description",
+            "value": "No deberia poder crearse.",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "price",
+            "value": "1000",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "stock",
+            "value": "1",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "discount",
+            "value": "0",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "categoryId",
+            "value": "1",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "images",
+            "value": "",
+            "description": "",
+            "disabled": false,
+            "fileName": "",
+            "type": "file"
+          }
+        ]
+      }
+    },
+    {
+      "_id": "req_023",
+      "_type": "request",
+      "parentId": "f2",
+      "name": "[400] Sin los campos obligatorios",
+      "description": "400 con el detalle de cada campo que falta.",
+      "method": "POST",
+      "url": "http://localhost:4002/products",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "multipart/form-data"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 2300,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": []
+      }
+    },
+    {
+      "_id": "req_024",
+      "_type": "request",
+      "parentId": "f2",
+      "name": "[400] Sin ninguna imagen",
+      "description": "400. Todo producto tiene que tener al menos una imagen.",
+      "method": "POST",
+      "url": "http://localhost:4002/products",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "multipart/form-data"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 2400,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {
+            "name": "name",
+            "value": "Juego sin foto",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "description",
+            "value": "Prueba de validación.",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "price",
+            "value": "1000",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "stock",
+            "value": "1",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "discount",
+            "value": "0",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "categoryId",
+            "value": "1",
+            "description": "",
+            "disabled": false
+          }
+        ]
+      }
+    },
+    {
+      "_id": "req_025",
+      "_type": "request",
+      "parentId": "f2",
+      "name": "[400] Precio negativo",
+      "description": "400.",
+      "method": "POST",
+      "url": "http://localhost:4002/products",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "multipart/form-data"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 2500,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {
+            "name": "name",
+            "value": "Mal cargado",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "description",
+            "value": "Prueba.",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "price",
+            "value": "-500",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "stock",
+            "value": "1",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "discount",
+            "value": "0",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "categoryId",
+            "value": "1",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "images",
+            "value": "",
+            "description": "",
+            "disabled": false,
+            "fileName": "",
+            "type": "file"
+          }
+        ]
+      }
+    },
+    {
+      "_id": "req_026",
+      "_type": "request",
+      "parentId": "f2",
+      "name": "[400] Descuento mayor a 100",
+      "description": "400.",
+      "method": "POST",
+      "url": "http://localhost:4002/products",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "multipart/form-data"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 2600,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {
+            "name": "name",
+            "value": "Mal cargado",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "description",
+            "value": "Prueba.",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "price",
+            "value": "1000",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "stock",
+            "value": "1",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "discount",
+            "value": "150",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "categoryId",
+            "value": "1",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "images",
+            "value": "",
+            "description": "",
+            "disabled": false,
+            "fileName": "",
+            "type": "file"
+          }
+        ]
+      }
+    },
+    {
+      "_id": "req_027",
+      "_type": "request",
+      "parentId": "f2",
+      "name": "[404] Categoría inexistente",
+      "description": "404.",
+      "method": "POST",
+      "url": "http://localhost:4002/products",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "multipart/form-data"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 2700,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {
+            "name": "name",
+            "value": "Sin categoría",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "description",
+            "value": "Prueba.",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "price",
+            "value": "1000",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "stock",
+            "value": "1",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "discount",
+            "value": "0",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "categoryId",
+            "value": "9999",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "images",
+            "value": "",
+            "description": "",
+            "disabled": false,
+            "fileName": "",
+            "type": "file"
+          }
+        ]
+      }
+    },
+    {
+      "_id": "req_028",
+      "_type": "request",
+      "parentId": "f3",
+      "name": "Todos los productos",
+      "description": "200 SIN token. El catálogo se navega sin estar registrado. Mirar finalPrice y available.",
+      "method": "GET",
+      "url": "http://localhost:4002/products",
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 2800,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_029",
+      "_type": "request",
+      "parentId": "f3",
+      "name": "Con paginado",
+      "description": "200 sin token.",
+      "method": "GET",
+      "url": "http://localhost:4002/products?page=0&size=2",
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 2900,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_030",
+      "_type": "request",
+      "parentId": "f3",
+      "name": "Filtrar por categoría",
+      "description": "200. Estrategia: Catan y Carcassonne.",
+      "method": "GET",
+      "url": "http://localhost:4002/products?categoryId=1",
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 3000,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_031",
+      "_type": "request",
+      "parentId": "f3",
+      "name": "Filtrar por rango de precio",
+      "description": "200. Carcassonne y Virus!.",
+      "method": "GET",
+      "url": "http://localhost:4002/products?minPrice=10000&maxPrice=50000",
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 3100,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_032",
+      "_type": "request",
+      "parentId": "f3",
+      "name": "Buscar por texto",
+      "description": "200. Busca en nombre y descripción, sin distinguir mayusculas.",
+      "method": "GET",
+      "url": "http://localhost:4002/products?search=cartas",
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 3200,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_033",
+      "_type": "request",
+      "parentId": "f3",
+      "name": "Buscar sin resultados",
+      "description": "200 con content vacío. No es un error.",
+      "method": "GET",
+      "url": "http://localhost:4002/products?search=ajedrez",
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 3300,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_034",
+      "_type": "request",
+      "parentId": "f3",
+      "name": "Solo productos con stock",
+      "description": "200. Uno desaparece porque tiene stock 0.",
+      "method": "GET",
+      "url": "http://localhost:4002/products?onlyAvailable=true",
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 3400,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_035",
+      "_type": "request",
+      "parentId": "f3",
+      "name": "Filtros combinados",
+      "description": "200. Todos los filtros se combinan entre si.",
+      "method": "GET",
+      "url": "http://localhost:4002/products?search=cartas&maxPrice=20000&onlyAvailable=true",
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 3500,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_036",
+      "_type": "request",
+      "parentId": "f3",
+      "name": "Detalle del producto",
+      "description": "200 sin token. Los links de images abren en el navegador.",
+      "method": "GET",
+      "url": "http://localhost:4002/products/1",
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 3600,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_037",
+      "_type": "request",
+      "parentId": "f3",
+      "name": "[404] Producto inexistente",
+      "description": "404.",
+      "method": "GET",
+      "url": "http://localhost:4002/products/9999",
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 3700,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_038",
+      "_type": "request",
+      "parentId": "f4",
+      "name": "[401] Ver el carrito sin token",
+      "description": "401.",
+      "method": "GET",
+      "url": "http://localhost:4002/carts",
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 3800,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_039",
+      "_type": "request",
+      "parentId": "f4",
+      "name": "[401] Hacer checkout sin token",
+      "description": "401.",
+      "method": "POST",
+      "url": "http://localhost:4002/orders/checkout",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 3900,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"paymentMethod\": \"CREDIT_CARD\",\n  \"cardHolder\": \"Sofia Gomez\",\n  \"cardNumber\": \"4111111111111111\",\n  \"expiryMonth\": 12,\n  \"expiryYear\": 2030,\n  \"cvv\": \"123\",\n  \"installments\": 1\n}"
+      }
+    },
+    {
+      "_id": "req_040",
+      "_type": "request",
+      "parentId": "f4",
+      "name": "[401] Ver mis órdenes sin token",
+      "description": "401.",
+      "method": "GET",
+      "url": "http://localhost:4002/orders/my",
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 4000,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_041",
+      "_type": "request",
+      "parentId": "f4",
+      "name": "[401] Publicar un producto sin token",
+      "description": "401. Ni siquiera llega al controller: lo frena la configuración de seguridad antes.",
+      "method": "POST",
+      "url": "http://localhost:4002/products",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "multipart/form-data"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 4100,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {
+            "name": "name",
+            "value": "Pirata",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "description",
+            "value": "No deberia entrar.",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "price",
+            "value": "1000",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "stock",
+            "value": "1",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "discount",
+            "value": "0",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "categoryId",
+            "value": "1",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "images",
+            "value": "",
+            "description": "",
+            "disabled": false,
+            "fileName": "",
+            "type": "file"
+          }
+        ]
+      }
+    },
+    {
+      "_id": "req_042",
+      "_type": "request",
+      "parentId": "f4",
+      "name": "[401] Borrar un producto sin token",
+      "description": "401.",
+      "method": "DELETE",
+      "url": "http://localhost:4002/products/1",
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 4200,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_043",
+      "_type": "request",
+      "parentId": "f4",
+      "name": "[401] Ver las cuentas sin token",
+      "description": "401.",
+      "method": "GET",
+      "url": "http://localhost:4002/users",
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 4300,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_044",
+      "_type": "request",
+      "parentId": "f5",
+      "name": "Publicar un producto para administrar",
+      "description": "201. Queda con id 6: es el que se modifica y se da de baja abajo.",
+      "method": "POST",
+      "url": "http://localhost:4002/products",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "multipart/form-data"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 4400,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {
+            "name": "name",
+            "value": "Aventureros al Tren",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "description",
+            "value": "Juego de rutas ferroviarias para 2 a 5 jugadores.",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "price",
+            "value": "70000",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "stock",
+            "value": "5",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "discount",
+            "value": "10",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "categoryId",
+            "value": "1",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "images",
+            "value": "",
+            "description": "",
+            "disabled": false,
+            "fileName": "",
+            "type": "file"
+          },
+          {
+            "name": "images",
+            "value": "",
+            "description": "",
+            "disabled": false,
+            "fileName": "",
+            "type": "file"
+          }
+        ]
+      }
+    },
+    {
+      "_id": "req_045",
+      "_type": "request",
+      "parentId": "f5",
+      "name": "Modificar la publicación",
+      "description": "200. Solo se actualiza lo que viaja en el body.",
+      "method": "PUT",
+      "url": "http://localhost:4002/products/6",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "multipart/form-data"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 4500,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {
+            "name": "description",
+            "value": "Juego de rutas ferroviarias. Incluye la expansión de Europa.",
+            "description": "",
+            "disabled": false
+          },
+          {
+            "name": "price",
+            "value": "75000",
+            "description": "",
+            "disabled": false
+          }
+        ]
+      }
+    },
+    {
+      "_id": "req_046",
+      "_type": "request",
+      "parentId": "f5",
+      "name": "[404] Modificar producto inexistente",
+      "description": "404.",
+      "method": "PUT",
+      "url": "http://localhost:4002/products/9999",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "multipart/form-data"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 4600,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {
+            "name": "price",
+            "value": "100",
+            "description": "",
+            "disabled": false
+          }
+        ]
+      }
+    },
+    {
+      "_id": "req_047",
+      "_type": "request",
+      "parentId": "f5",
+      "name": "Manejar el stock",
+      "description": "200.",
+      "method": "PATCH",
+      "url": "http://localhost:4002/products/6/stock",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 4700,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"stock\": 20\n}"
+      }
+    },
+    {
+      "_id": "req_048",
+      "_type": "request",
+      "parentId": "f5",
+      "name": "[400] Stock negativo",
+      "description": "400.",
+      "method": "PATCH",
+      "url": "http://localhost:4002/products/6/stock",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 4800,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"stock\": -5\n}"
+      }
+    },
+    {
+      "_id": "req_049",
+      "_type": "request",
+      "parentId": "f5",
+      "name": "[404] Stock de producto inexistente",
+      "description": "404.",
+      "method": "PATCH",
+      "url": "http://localhost:4002/products/9999/stock",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 4900,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"stock\": 5\n}"
+      }
+    },
+    {
+      "_id": "req_050",
+      "_type": "request",
+      "parentId": "f5",
+      "name": "Aplicar descuento",
+      "description": "200. Ver como cambia finalPrice: 75000 con 25% = 56250.",
+      "method": "PATCH",
+      "url": "http://localhost:4002/products/6/discount",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 5000,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"discount\": 25\n}"
+      }
+    },
+    {
+      "_id": "req_051",
+      "_type": "request",
+      "parentId": "f5",
+      "name": "[400] Descuento inválido",
+      "description": "400.",
+      "method": "PATCH",
+      "url": "http://localhost:4002/products/6/discount",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 5100,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"discount\": 150\n}"
+      }
+    },
+    {
+      "_id": "req_052",
+      "_type": "request",
+      "parentId": "f5",
+      "name": "Cambiar las fotos",
+      "description": "200. La lista images reemplaza por completo las fotos.",
+      "method": "PUT",
+      "url": "http://localhost:4002/products/6",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "multipart/form-data"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 5200,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {
+            "name": "images",
+            "value": "",
+            "description": "",
+            "disabled": false,
+            "fileName": "",
+            "type": "file"
+          }
+        ]
+      }
+    },
+    {
+      "_id": "req_053",
+      "_type": "request",
+      "parentId": "f5",
+      "name": "[400] Dejarlo sin fotos",
+      "description": "400.",
+      "method": "PUT",
+      "url": "http://localhost:4002/products/6",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "multipart/form-data"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 5300,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {
+            "name": "images",
+            "value": "",
+            "description": "",
+            "disabled": false,
+            "fileName": "",
+            "type": "file"
+          }
+        ]
+      }
+    },
+    {
+      "_id": "req_054",
+      "_type": "request",
+      "parentId": "f5",
+      "name": "Eliminar la publicación",
+      "description": "204. Baja lógica: sale del catálogo pero se conserva para no romper las órdenes que ya lo compraron.",
+      "method": "DELETE",
+      "url": "http://localhost:4002/products/6",
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 5400,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_055",
+      "_type": "request",
+      "parentId": "f5",
+      "name": "[404] Eliminar dos veces",
+      "description": "404.",
+      "method": "DELETE",
+      "url": "http://localhost:4002/products/6",
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 5500,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_056",
+      "_type": "request",
+      "parentId": "f5",
+      "name": "El eliminado ya no aparece",
+      "description": "200 sin token. Vuelven a ser 5 productos.",
+      "method": "GET",
+      "url": "http://localhost:4002/products",
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 5600,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_202",
+      "_type": "request",
+      "parentId": "f5",
+      "name": "Ver los productos dados de baja",
+      "description": "200. Solo la TIENDA. Es una lista (no un Page) ordenada por nombre: acá aparece el producto 6 que se acaba de eliminar, con todos sus datos, fotos y stock.",
+      "method": "GET",
+      "url": "http://localhost:4002/products/inactive",
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 5700,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_203",
+      "_type": "request",
+      "parentId": "f5",
+      "name": "[403] Un comprador no ve los dados de baja",
+      "description": "403. Los productos dados de baja no son parte del catálogo público. Sin token da 401.",
+      "method": "GET",
+      "url": "http://localhost:4002/products/inactive",
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_user }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 5750,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_204",
+      "_type": "request",
+      "parentId": "f5",
+      "name": "Reactivar la publicación",
+      "description": "200. Deshace la baja lógica: el producto vuelve al catálogo con el mismo precio, descuento, fotos y stock que tenía, sin tener que cargarlo de nuevo. No lleva body. Si ya estaba publicado no es un error: lo deja como está.",
+      "method": "PATCH",
+      "url": "http://localhost:4002/products/6/activate",
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 5800,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_205",
+      "_type": "request",
+      "parentId": "f5",
+      "name": "[404] Reactivar un producto inexistente",
+      "description": "404. \"No existe el producto con id 9999\".",
+      "method": "PATCH",
+      "url": "http://localhost:4002/products/9999/activate",
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 5850,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_206",
+      "_type": "request",
+      "parentId": "f5",
+      "name": "El reactivado vuelve al catálogo",
+      "description": "200 sin token. El detalle del producto 6 se ve otra vez (antes de reactivarlo daba 404) y el catálogo vuelve a tener 6 productos.",
+      "method": "GET",
+      "url": "http://localhost:4002/products/6",
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 5900,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_057",
+      "_type": "request",
+      "parentId": "f6",
+      "name": "Ver mi carrito",
+      "description": "200. El carrito sale del token: no hace falta pasar ningún userId.",
+      "method": "GET",
+      "url": "http://localhost:4002/carts",
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_user }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 5700,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_058",
+      "_type": "request",
+      "parentId": "f6",
+      "name": "[403] La tienda no usa carrito",
+      "description": "403. El ADMIN vende, no compra: el carrito es solo del rol USER.",
+      "method": "GET",
+      "url": "http://localhost:4002/carts",
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 5800,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_059",
+      "_type": "request",
+      "parentId": "f6",
+      "name": "[400] Agregar producto SIN stock",
+      "description": "400. Producto 4 = Uno, stock 0. Estar logueado no saltea la validación de negocio.",
+      "method": "POST",
+      "url": "http://localhost:4002/carts/items",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_user }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 5900,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"productId\": 4,\n  \"quantity\": 1\n}"
+      }
+    },
+    {
+      "_id": "req_060",
+      "_type": "request",
+      "parentId": "f6",
+      "name": "[404] Agregar producto inexistente",
+      "description": "404.",
+      "method": "POST",
+      "url": "http://localhost:4002/carts/items",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_user }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 6000,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"productId\": 9999,\n  \"quantity\": 1\n}"
+      }
+    },
+    {
+      "_id": "req_061",
+      "_type": "request",
+      "parentId": "f6",
+      "name": "[400] Cantidad cero",
+      "description": "400.",
+      "method": "POST",
+      "url": "http://localhost:4002/carts/items",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_user }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 6100,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"productId\": 1,\n  \"quantity\": 0\n}"
+      }
+    },
+    {
+      "_id": "req_062",
+      "_type": "request",
+      "parentId": "f6",
+      "name": "Agregar Catan x2",
+      "description": "200. 54999 x 2 = 109998.",
+      "method": "POST",
+      "url": "http://localhost:4002/carts/items",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_user }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 6200,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"productId\": 1,\n  \"quantity\": 2\n}"
+      }
+    },
+    {
+      "_id": "req_063",
+      "_type": "request",
+      "parentId": "f6",
+      "name": "Agregar Catan otra vez (acumula)",
+      "description": "200. No crea una línea nueva: suma a la que ya existe. Queda en 3 unidades.",
+      "method": "POST",
+      "url": "http://localhost:4002/carts/items",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_user }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 6300,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"productId\": 1,\n  \"quantity\": 1\n}"
+      }
+    },
+    {
+      "_id": "req_064",
+      "_type": "request",
+      "parentId": "f6",
+      "name": "Agregar Virus! x1",
+      "description": "200. Virus! tiene 20% off: 15400 pasa a 12320.",
+      "method": "POST",
+      "url": "http://localhost:4002/carts/items",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_user }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 6400,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"productId\": 5,\n  \"quantity\": 1\n}"
+      }
+    },
+    {
+      "_id": "req_065",
+      "_type": "request",
+      "parentId": "f6",
+      "name": "[400] Agregar más que el stock",
+      "description": "400. Dixit tiene stock 4.",
+      "method": "POST",
+      "url": "http://localhost:4002/carts/items",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_user }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 6500,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"productId\": 3,\n  \"quantity\": 99\n}"
+      }
+    },
+    {
+      "_id": "req_066",
+      "_type": "request",
+      "parentId": "f6",
+      "name": "Modificar cantidad de una línea",
+      "description": "200. OJO: el 1 es el id de la LÍNEA del carrito, no del producto.",
+      "method": "PUT",
+      "url": "http://localhost:4002/carts/items/1",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_user }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 6600,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"quantity\": 3\n}"
+      }
+    },
+    {
+      "_id": "req_067",
+      "_type": "request",
+      "parentId": "f6",
+      "name": "[400] Cantidad mayor al stock",
+      "description": "400.",
+      "method": "PUT",
+      "url": "http://localhost:4002/carts/items/1",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_user }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 6700,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"quantity\": 999\n}"
+      }
+    },
+    {
+      "_id": "req_068",
+      "_type": "request",
+      "parentId": "f6",
+      "name": "[404] Modificar línea inexistente",
+      "description": "404.",
+      "method": "PUT",
+      "url": "http://localhost:4002/carts/items/9999",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_user }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 6800,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"quantity\": 1\n}"
+      }
+    },
+    {
+      "_id": "req_069",
+      "_type": "request",
+      "parentId": "f6",
+      "name": "Eliminar una línea",
+      "description": "200. Se va Virus! y el total baja.",
+      "method": "DELETE",
+      "url": "http://localhost:4002/carts/items/2",
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_user }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 6900,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_070",
+      "_type": "request",
+      "parentId": "f6",
+      "name": "[404] Eliminar línea inexistente",
+      "description": "404.",
+      "method": "DELETE",
+      "url": "http://localhost:4002/carts/items/9999",
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_user }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 7000,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_071",
+      "_type": "request",
+      "parentId": "f6",
+      "name": "Ver el carrito antes de comprar",
+      "description": "200. Total 164997.",
+      "method": "GET",
+      "url": "http://localhost:4002/carts",
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_user }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 7100,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_200",
+      "_type": "request",
+      "parentId": "f7",
+      "name": "[400] Pagar con un número de tarjeta inválido",
+      "description": "400. 4111 1111 1111 1112 no pasa el algoritmo de Luhn (un dígito mal tipeado). No se crea la orden y el carrito queda igual.",
+      "method": "POST",
+      "url": "http://localhost:4002/orders/checkout",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_user }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 7050,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"paymentMethod\": \"CREDIT_CARD\",\n  \"cardHolder\": \"Sofia Gomez\",\n  \"cardNumber\": \"4111111111111112\",\n  \"expiryMonth\": 12,\n  \"expiryYear\": 2030,\n  \"cvv\": \"123\",\n  \"installments\": 1\n}"
+      }
+    },
+    {
+      "_id": "req_201",
+      "_type": "request",
+      "parentId": "f7",
+      "name": "[402] Pago rechazado (tarjeta de prueba sin fondos)",
+      "description": "402 Payment Required. 4000 0000 0000 9995 es una tarjeta de prueba que la pasarela simulada rechaza siempre. Como el checkout es @Transactional, no se descuenta stock, no se crea la orden y el carrito sigue lleno para probar con otra tarjeta.",
+      "method": "POST",
+      "url": "http://localhost:4002/orders/checkout",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_user }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 7100,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"paymentMethod\": \"CREDIT_CARD\",\n  \"cardHolder\": \"Sofia Gomez\",\n  \"cardNumber\": \"4000000000009995\",\n  \"expiryMonth\": 12,\n  \"expiryYear\": 2030,\n  \"cvv\": \"123\",\n  \"installments\": 1\n}"
+      }
+    },
+    {
+      "_id": "req_072",
+      "_type": "request",
+      "parentId": "f7",
+      "name": "Checkout",
+      "description": "201. Checkout con pago SIMULADO (el enunciado pide \"sin procesamiento de pago\": no se cobra nada). Valida stock, calcula el total con descuentos, descuenta stock, \"cobra\" con la pasarela simulada y vacía el carrito. Todo en una única transacción (@Transactional).\n\n4111 1111 1111 1111 es la VISA de prueba que se aprueba. En 3 cuotas sin interés.\n\nEn la respuesta, de la tarjeta solo vuelven cardBrand y cardLast4: el número completo y el código de seguridad no se guardan.",
+      "method": "POST",
+      "url": "http://localhost:4002/orders/checkout",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_user }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 7200,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"paymentMethod\": \"CREDIT_CARD\",\n  \"cardHolder\": \"Sofia Gomez\",\n  \"cardNumber\": \"4111111111111111\",\n  \"expiryMonth\": 12,\n  \"expiryYear\": 2030,\n  \"cvv\": \"123\",\n  \"installments\": 3\n}"
+      }
+    },
+    {
+      "_id": "req_073",
+      "_type": "request",
+      "parentId": "f7",
+      "name": "Verificar que bajó el stock",
+      "description": "200 sin token. Catan tenia 12; después de comprar 3 queda en 9.",
+      "method": "GET",
+      "url": "http://localhost:4002/products/1",
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 7300,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_074",
+      "_type": "request",
+      "parentId": "f7",
+      "name": "El carrito quedó vacío",
+      "description": "200 con items vacío.",
+      "method": "GET",
+      "url": "http://localhost:4002/carts",
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_user }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 7400,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_075",
+      "_type": "request",
+      "parentId": "f7",
+      "name": "[400] Checkout con carrito vacío",
+      "description": "400.",
+      "method": "POST",
+      "url": "http://localhost:4002/orders/checkout",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_user }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 7500,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"paymentMethod\": \"CREDIT_CARD\",\n  \"cardHolder\": \"Sofia Gomez\",\n  \"cardNumber\": \"4111111111111111\",\n  \"expiryMonth\": 12,\n  \"expiryYear\": 2030,\n  \"cvv\": \"123\",\n  \"installments\": 1\n}"
+      }
+    },
+    {
+      "_id": "req_076",
+      "_type": "request",
+      "parentId": "f7",
+      "name": "Mi historial de compras",
+      "description": "200. Solo devuelve las órdenes del usuario del token.",
+      "method": "GET",
+      "url": "http://localhost:4002/orders/my?page=0&size=10",
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_user }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 7600,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_077",
+      "_type": "request",
+      "parentId": "f7",
+      "name": "Detalle de mi orden",
+      "description": "200. Guarda el precio y el descuento del momento de la compra.",
+      "method": "GET",
+      "url": "http://localhost:4002/orders/1",
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_user }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 7700,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_078",
+      "_type": "request",
+      "parentId": "f7",
+      "name": "[404] Orden inexistente",
+      "description": "404.",
+      "method": "GET",
+      "url": "http://localhost:4002/orders/9999",
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_user }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 7800,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_079",
+      "_type": "request",
+      "parentId": "f8",
+      "name": "Listar cuentas",
+      "description": "200. Permite administrar cuentas de usuario. Nunca devuelve contraseñas.",
+      "method": "GET",
+      "url": "http://localhost:4002/users?page=0&size=10",
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 7900,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_080",
+      "_type": "request",
+      "parentId": "f8",
+      "name": "Ver una cuenta",
+      "description": "200.",
+      "method": "GET",
+      "url": "http://localhost:4002/users/2",
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 8000,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_081",
+      "_type": "request",
+      "parentId": "f8",
+      "name": "[403] Un comprador intenta ver las cuentas",
+      "description": "403.",
+      "method": "GET",
+      "url": "http://localhost:4002/users",
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_user }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 8100,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_082",
+      "_type": "request",
+      "parentId": "f8",
+      "name": "Asignar permisos (dar rol ADMIN)",
+      "description": "200. Permite consultar y gestionar la información correspondiente.",
+      "method": "PATCH",
+      "url": "http://localhost:4002/users/3/role",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 8200,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"role\": \"ADMIN\"\n}"
+      }
+    },
+    {
+      "_id": "req_083",
+      "_type": "request",
+      "parentId": "f8",
+      "name": "Volver el rol a USER",
+      "description": "200. Se deja la cuenta como estaba.",
+      "method": "PATCH",
+      "url": "http://localhost:4002/users/3/role",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 8300,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"role\": \"USER\"\n}"
+      }
+    },
+    {
+      "_id": "req_084",
+      "_type": "request",
+      "parentId": "f8",
+      "name": "[403] Un admin no puede cambiarse su propio rol",
+      "description": "403. Si pudiera, la tienda podría quedarse sin ningún administrador.",
+      "method": "PATCH",
+      "url": "http://localhost:4002/users/1/role",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 8400,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"role\": \"USER\"\n}"
+      }
+    },
+    {
+      "_id": "req_085",
+      "_type": "request",
+      "parentId": "f8",
+      "name": "[404] Cuenta inexistente",
+      "description": "404.",
+      "method": "GET",
+      "url": "http://localhost:4002/users/9999",
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 8500,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_210",
+      "_type": "request",
+      "parentId": "f9",
+      "name": "Todas las ventas",
+      "description": "200. Solo la TIENDA. Un Page de Spring con las órdenes de TODOS los compradores, de la más nueva a la más vieja. Cada una trae buyerName y buyerEmail (quién compró), la fecha, el total, el pago y las líneas con producto, cantidad y precio del momento de la compra.",
+      "method": "GET",
+      "url": "http://localhost:4002/orders?page=0&size=10",
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_admin }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 10100,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_211",
+      "_type": "request",
+      "parentId": "f9",
+      "name": "[403] Un comprador no ve las ventas",
+      "description": "403. El comprador solo ve sus propias compras, en GET /orders/my.",
+      "method": "GET",
+      "url": "http://localhost:4002/orders",
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token_user }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 10200,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    },
+    {
+      "_id": "req_212",
+      "_type": "request",
+      "parentId": "f9",
+      "name": "[401] Ventas sin token",
+      "description": "401. Sin token no se pasa.",
+      "method": "GET",
+      "url": "http://localhost:4002/orders",
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 10300,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "body": {}
+    }
+  ]
+}

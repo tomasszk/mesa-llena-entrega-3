@@ -1,0 +1,479 @@
+/* ==========================================================================
+   Mesa Llena - estilos base
+   --------------------------------------------------------------------------
+   Toda la paleta de la marca vive acá arriba, como variables de CSS. Si mañana
+   cambiamos un color de la marca, lo cambiamos en UN solo lugar y se actualiza
+   toda la aplicación.
+
+   La profesora pidió elegir UNA sola librería de estilos y no mezclarlas.
+   Nosotros decidimos no usar ninguna y escribir CSS propio: así el frontend
+   queda liviano y no arrastramos dependencias que no necesitamos.
+   ========================================================================== */
+
+:root {
+  /* --- Paleta principal de Mesa Llena --- */
+  --azul: #0F2747;
+  --turquesa: #14B8A6;
+  --amarillo: #FBBF24;
+  --coral: #F9734F;
+  --offwhite: #F8F6F1;
+
+  /* --- Colores de apoyo --- */
+  --blanco: #FFFFFF;
+  --gris-suave: #E5E7EB;
+  --gris-texto: #6B7280;
+  --negro-suave: #111827;
+
+  /* --- Variantes derivadas (hover, fondos suaves) --- */
+  --azul-claro: #1B3A63;
+  --turquesa-oscuro: #0E9384;
+  --turquesa-suave: #E6FAF7;
+  --coral-oscuro: #E25C38;
+  --coral-suave: #FEF0EB;
+  --amarillo-suave: #FEF6E0;
+
+  /* Verde petróleo: el punto medio entre el azul y el turquesa. Es el color
+     de los botones de acción del catálogo. */
+  --petroleo: #0E4F58;
+  --petroleo-claro: #13646F;
+
+  /* --- Colores semánticos (avisos al usuario) --- */
+  --error: #DC2626;
+  --error-suave: #FEF2F2;
+  --error-borde: #FECACA;
+  --exito: #059669;
+  --exito-suave: #ECFDF5;
+  --exito-borde: #A7F3D0;
+
+  /* --- Medidas --- */
+  --radio: 12px;
+  --radio-chico: 8px;
+  --sombra: 0 1px 2px rgba(15, 39, 71, .06), 0 4px 12px rgba(15, 39, 71, .06);
+  --sombra-alta: 0 4px 8px rgba(15, 39, 71, .08), 0 12px 32px rgba(15, 39, 71, .12);
+  --ancho-maximo: 1180px;
+  --alto-navbar: 68px;
+
+  /* --- Tipografías --- */
+  --fuente-titulos: "Fraunces", Georgia, "Times New Roman", serif;
+}
+
+/* --- Reset mínimo --- */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--offwhite);
+  color: var(--azul);
+  font-family: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  margin: 0 0 .5rem;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -.01em;
+}
+
+/* Los títulos grandes usan la misma tipografía con serifa de la portada, así
+   todas las pantallas se sienten parte de la misma tienda. */
+h1, h2 {
+  font-family: var(--fuente-titulos);
+  font-weight: 700;
+  letter-spacing: -.005em;
+}
+
+h1 { font-size: 2rem; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.15rem; }
+
+p { margin: 0 0 .75rem; }
+
+a { color: var(--azul); text-decoration: none; }
+a:hover { color: var(--turquesa-oscuro); }
+
+img { max-width: 100%; display: block; }
+
+ul { margin: 0; padding: 0; list-style: none; }
+
+/* ==========================================================================
+   Layout
+   ========================================================================== */
+
+.contenedor {
+  width: 100%;
+  max-width: var(--ancho-maximo);
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+/* La página ocupa al menos el alto de la ventana, para que el pie quede
+   siempre abajo del todo aunque el contenido sea corto. */
+.pagina {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.pagina main { flex: 1; padding: 2rem 0 3.5rem; }
+
+.encabezado-pagina {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.encabezado-pagina h1 { font-size: 2.3rem; margin-bottom: .35rem; }
+
+/* La rayita dorada debajo del título, igual que la del sello de la portada */
+.encabezado-pagina h1::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 4px;
+  margin-top: .5rem;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--amarillo), var(--coral));
+}
+
+.encabezado-pagina p { color: var(--gris-texto); margin: 0; }
+
+.encabezado-acciones { display: flex; flex-wrap: wrap; gap: .6rem; }
+
+.grilla-productos {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+}
+
+/* ==========================================================================
+   Botones
+   ========================================================================== */
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  padding: .7rem 1.25rem;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: var(--petroleo);
+  color: var(--blanco);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  transition: background .15s, border-color .15s, color .15s, transform .15s, box-shadow .15s;
+}
+
+.boton:hover:not(:disabled) {
+  background: var(--petroleo-claro);
+  color: var(--blanco);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(14, 79, 88, .22);
+}
+.boton:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
+
+.boton:disabled {
+  background: var(--gris-suave);
+  color: var(--gris-texto);
+  cursor: not-allowed;
+}
+
+.boton-secundario { background: var(--turquesa); }
+.boton-secundario:hover:not(:disabled) { background: var(--turquesa-oscuro); }
+
+.boton-coral { background: linear-gradient(135deg, var(--coral), #FF8A5C); }
+.boton-coral:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--coral-oscuro), var(--coral));
+  box-shadow: 0 8px 20px rgba(249, 115, 79, .35);
+}
+
+.boton-borde {
+  background: transparent;
+  border-color: var(--gris-suave);
+  color: var(--azul);
+}
+.boton-borde:hover:not(:disabled) {
+  background: var(--blanco);
+  border-color: var(--petroleo);
+  color: var(--petroleo);
+  box-shadow: var(--sombra);
+}
+
+.boton-peligro {
+  background: transparent;
+  border-color: var(--gris-suave);
+  color: var(--error);
+}
+.boton-peligro:hover:not(:disabled) {
+  background: var(--error-suave);
+  border-color: var(--error);
+  color: var(--error);
+  box-shadow: none;
+}
+
+.boton-texto {
+  background: none;
+  border: none;
+  padding: .25rem;
+  color: var(--turquesa-oscuro);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.boton-texto:hover { text-decoration: underline; }
+
+.boton-ancho { width: 100%; }
+.boton-chico { padding: .4rem .75rem; font-size: .875rem; }
+
+/* ==========================================================================
+   Formularios
+   ========================================================================== */
+
+.campo { margin-bottom: 1rem; }
+
+.campo label {
+  display: block;
+  margin-bottom: .3rem;
+  font-size: .875rem;
+  font-weight: 700;
+  color: var(--azul);
+}
+
+.campo .ayuda {
+  margin: .3rem 0 0;
+  font-size: .8rem;
+  color: var(--gris-texto);
+}
+
+/* El :not([type]) cubre los <input> que no declaran type: el navegador los
+   trata como texto, pero un selector input[type="text"] no los alcanza. */
+input:not([type]), input[type="text"], input[type="email"], input[type="password"],
+input[type="number"], input[type="search"], input[type="file"],
+select, textarea {
+  width: 100%;
+  padding: .6rem .75rem;
+  border: 2px solid var(--gris-suave);
+  border-radius: 10px;
+  background: var(--blanco);
+  color: var(--azul);
+  font: inherit;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+input:hover, select:hover, textarea:hover { border-color: #D3D7DE; }
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--turquesa);
+  box-shadow: 0 0 0 4px rgba(20, 184, 166, .15);
+}
+
+input[type="file"] { padding: .45rem; cursor: pointer; }
+
+textarea { resize: vertical; min-height: 96px; }
+
+.campo-invalido input, .campo-invalido select, .campo-invalido textarea {
+  border-color: var(--error);
+}
+
+.error-campo {
+  margin: .3rem 0 0;
+  font-size: .8rem;
+  font-weight: 700;
+  color: var(--error);
+}
+
+.fila-campos {
+  display: grid;
+  gap: 0 1rem;
+  grid-template-columns: 1fr 1fr;
+}
+
+@media (max-width: 560px) {
+  .fila-campos { grid-template-columns: 1fr; }
+}
+
+/* ==========================================================================
+   Tarjetas y paneles
+   ========================================================================== */
+
+.panel {
+  background: var(--blanco);
+  border: 1px solid rgba(15, 39, 71, .05);
+  border-radius: 18px;
+  box-shadow: var(--sombra);
+  padding: 1.5rem;
+}
+
+/* ==========================================================================
+   Etiquetas
+   ========================================================================== */
+
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  padding: .2rem .55rem;
+  border-radius: 999px;
+  font-size: .75rem;
+  font-weight: 800;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.etiqueta-oferta { background: var(--coral); color: var(--blanco); }
+.etiqueta-agotado { background: var(--gris-suave); color: var(--gris-texto); }
+.etiqueta-categoria { background: var(--turquesa-suave); color: var(--turquesa-oscuro); }
+.etiqueta-admin { background: var(--azul); color: var(--blanco); }
+.etiqueta-user { background: var(--turquesa-suave); color: var(--turquesa-oscuro); }
+.etiqueta-poco { background: var(--amarillo-suave); color: #92400E; }
+
+/* ==========================================================================
+   Avisos (éxito / error / información)
+   ========================================================================== */
+
+.aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: .6rem;
+  padding: .85rem 1.1rem;
+  border: 1px solid;
+  border-radius: 12px;
+  margin-bottom: 1rem;
+  font-size: .925rem;
+  animation: aviso-entra .3s ease-out;
+}
+
+@keyframes aviso-entra {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.aviso-error { background: var(--error-suave); border-color: var(--error-borde); color: #991B1B; }
+.aviso-exito { background: var(--exito-suave); border-color: var(--exito-borde); color: #065F46; }
+.aviso-info { background: var(--turquesa-suave); border-color: #99F0E4; color: #0F766E; }
+
+.aviso-cerrar {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: .65;
+}
+.aviso-cerrar:hover { opacity: 1; }
+
+/* ==========================================================================
+   Estados: cargando / vacío
+   ========================================================================== */
+
+.cargando {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .75rem;
+  padding: 3rem 1rem;
+  color: var(--gris-texto);
+}
+
+.spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid var(--gris-suave);
+  border-top-color: var(--petroleo);
+  border-radius: 50%;
+  animation: girar .7s linear infinite;
+}
+
+@keyframes girar { to { transform: rotate(360deg); } }
+
+.vacio {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  color: var(--gris-texto);
+}
+
+/* El ícono va en un círculo que flota despacio, para que la pantalla vacía
+   no se sienta muerta. */
+.vacio-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 88px;
+  margin-bottom: 1rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--turquesa-suave), var(--amarillo-suave));
+  font-size: 2.6rem;
+  animation: flotar-vacio 3.2s ease-in-out infinite;
+}
+
+@keyframes flotar-vacio {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.vacio h3 { color: var(--azul); font-size: 1.3rem; }
+
+/* ==========================================================================
+   Tablas (paneles de administración)
+   ========================================================================== */
+
+.tabla-scroll { overflow-x: auto; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .925rem;
+}
+
+thead th {
+  text-align: left;
+  padding: .75rem .75rem;
+  background: var(--offwhite);
+  border-bottom: 2px solid var(--gris-suave);
+  font-size: .775rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--gris-texto);
+  white-space: nowrap;
+}
+
+thead th:first-child { border-top-left-radius: 10px; }
+thead th:last-child { border-top-right-radius: 10px; }
+
+tbody td {
+  padding: .75rem .75rem;
+  border-bottom: 1px solid var(--gris-suave);
+  vertical-align: middle;
+}
+
+tbody tr { transition: background .15s; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: rgba(230, 250, 247, .55); }
+
+.celda-acciones {
+  display: flex;
+  gap: .4rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.numero { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* --- Utilidades --- */
+.texto-gris { color: var(--gris-texto); }
+.texto-chico { font-size: .875rem; }
+.centrado { text-align: center; }
+.sin-margen { margin: 0; }
