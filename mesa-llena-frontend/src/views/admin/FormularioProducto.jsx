@@ -10,17 +10,23 @@
    datos suben los archivos de las fotos, así que armamos un FormData.
    Importante: el Content-Type no se pone a mano. Lo tiene que poner el
    navegador, porque necesita agregarle el "boundary" que separa cada parte.
+
+   La vista coordina: guarda lo que se carga, valida y manda el pedido. Cada
+   parte del formulario es un componente: CamposProducto (los datos
+   principales), CamposFicha (la ficha del juego) y SelectorFotos (las fotos).
    ========================================================================== */
 
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Aviso from '../../components/Aviso';
+import CamposFicha from '../../components/CamposFicha';
+import CamposProducto from '../../components/CamposProducto';
 import Cargando from '../../components/Cargando';
+import SelectorFotos from '../../components/SelectorFotos';
 import { cargarProducto, crearProducto, editarProducto } from '../../store/productosSlice';
 import { cargarCategorias } from '../../store/categoriasSlice';
 import { avisar } from '../../store/avisosSlice';
-import { imagenBase64, precio } from '../../formato';
 
 const CAMPOS_VACIOS = {
   name: '',
@@ -58,8 +64,6 @@ function FormularioProducto() {
 
   // Las fotos nuevas que eligió el usuario (objetos File del navegador).
   const [archivos, setArchivos] = useState([]);
-  // Las URL temporales para poder previsualizarlas antes de subirlas.
-  const [previsualizaciones, setPrevisualizaciones] = useState([]);
   // Las fotos que el producto ya tenía (solo en modo edición).
   const [imagenesActuales, setImagenesActuales] = useState([]);
 
@@ -120,21 +124,6 @@ function FormularioProducto() {
       pedido.abort();
     };
   }, [dispatch, id, esEdicion]);
-
-  /* ------------------------------------------------------------------
-     Previsualización de las fotos elegidas.
-
-     createObjectURL le da al navegador una dirección temporal para mostrar un
-     archivo que todavía está en la máquina del usuario. Esas direcciones
-     ocupan memoria hasta que se liberan, así que la limpieza del useEffect
-     las libera cuando cambian los archivos o cuando se cierra la pantalla.
-     ------------------------------------------------------------------ */
-  useEffect(() => {
-    const urls = archivos.map((archivo) => URL.createObjectURL(archivo));
-    setPrevisualizaciones(urls);
-
-    return () => urls.forEach((url) => URL.revokeObjectURL(url));
-  }, [archivos]);
 
   function alCambiar(evento) {
     const { name, value } = evento.target;
@@ -268,10 +257,6 @@ function FormularioProducto() {
     }
   }
 
-  function claseCampo(campo) {
-    return `campo ${errores[campo] ? 'campo-invalido' : ''}`;
-  }
-
   if (cargando) {
     return (
       <div className="contenedor">
@@ -279,14 +264,6 @@ function FormularioProducto() {
       </div>
     );
   }
-
-  // Cuánto saldría el producto con el descuento puesto, para que la tienda vea
-  // el resultado sin tener que guardar primero. Es la misma cuenta que hace
-  // getFinalPrice() en el backend.
-  const precioFinal =
-    datos.price !== '' && Number(datos.price) > 0
-      ? (Number(datos.price) * (100 - Number(datos.discount || 0))) / 100
-      : null;
 
   return (
     <div className="contenedor">
@@ -319,256 +296,23 @@ function FormularioProducto() {
       )}
 
       <form className="panel formulario-producto" onSubmit={enviar} noValidate>
-        <div className={claseCampo('name')}>
-          <label htmlFor="name">Nombre del juego</label>
-          <input
-            id="name"
-            name="name"
-            type="text"
-            value={datos.name}
-            onChange={alCambiar}
-            placeholder="Catan"
-          />
-          {errores.name && <p className="error-campo">{errores.name}</p>}
-        </div>
+        <CamposProducto
+          datos={datos}
+          errores={errores}
+          categorias={categorias}
+          alCambiar={alCambiar}
+        />
 
-        <div className={claseCampo('description')}>
-          <label htmlFor="description">Descripción</label>
-          <textarea
-            id="description"
-            name="description"
-            value={datos.description}
-            onChange={alCambiar}
-            placeholder="De qué se trata, para cuántos jugadores, cuánto dura una partida..."
-          />
-          {errores.description && <p className="error-campo">{errores.description}</p>}
-        </div>
+        <CamposFicha datos={datos} errores={errores} alCambiar={alCambiar} />
 
-        <div className={claseCampo('categoryId')}>
-          <label htmlFor="categoryId">Categoría</label>
-          <select
-            id="categoryId"
-            name="categoryId"
-            value={datos.categoryId}
-            onChange={alCambiar}
-          >
-            <option value="">Elegí una categoría</option>
-            {categorias.map((categoria) => (
-              <option key={categoria.id} value={categoria.id}>
-                {categoria.description}
-              </option>
-            ))}
-          </select>
-          {errores.categoryId && <p className="error-campo">{errores.categoryId}</p>}
-        </div>
-
-        <div className="fila-campos">
-          <div className={claseCampo('price')}>
-            <label htmlFor="price">Precio de lista</label>
-            <input
-              id="price"
-              name="price"
-              type="number"
-              min="0.01"
-              step="0.01"
-              value={datos.price}
-              onChange={alCambiar}
-              placeholder="0.00"
-            />
-            {errores.price && <p className="error-campo">{errores.price}</p>}
-          </div>
-
-          <div className={claseCampo('stock')}>
-            <label htmlFor="stock">Stock</label>
-            <input
-              id="stock"
-              name="stock"
-              type="number"
-              min="0"
-              step="1"
-              value={datos.stock}
-              onChange={alCambiar}
-              placeholder="0"
-            />
-            {errores.stock ? (
-              <p className="error-campo">{errores.stock}</p>
-            ) : (
-              <p className="ayuda">Con stock 0 el juego aparece como agotado</p>
-            )}
-          </div>
-        </div>
-
-        <div className={claseCampo('discount')}>
-          <label htmlFor="discount">Descuento (%)</label>
-          <input
-            id="discount"
-            name="discount"
-            type="number"
-            min="0"
-            max="100"
-            step="1"
-            value={datos.discount}
-            onChange={alCambiar}
-          />
-          {errores.discount ? (
-            <p className="error-campo">{errores.discount}</p>
-          ) : (
-            precioFinal != null && (
-              <p className="ayuda">
-                Se publica a <strong>{precio(precioFinal)}</strong>
-                {Number(datos.discount) > 0 && ` (${datos.discount}% menos)`}
-              </p>
-            )
-          )}
-        </div>
-
-        {/* ---------------- Ficha del juego ---------------- */}
-        <fieldset className="ficha-campos">
-          <legend>
-            Ficha del juego <span className="texto-gris">(opcional)</span>
-          </legend>
-          <p className="ayuda" style={{ marginTop: 0 }}>
-            Es lo que se muestra en la página del juego: para cuántos es, cuánto dura y
-            cómo se juega.
-          </p>
-
-          <div className="fila-campos">
-            <div className={claseCampo('minPlayers')}>
-              <label htmlFor="minPlayers">Jugadores (mínimo)</label>
-              <input
-                id="minPlayers"
-                name="minPlayers"
-                type="number"
-                min="1"
-                value={datos.minPlayers}
-                onChange={alCambiar}
-              />
-              {errores.minPlayers && <p className="error-campo">{errores.minPlayers}</p>}
-            </div>
-
-            <div className={claseCampo('maxPlayers')}>
-              <label htmlFor="maxPlayers">Jugadores (máximo)</label>
-              <input
-                id="maxPlayers"
-                name="maxPlayers"
-                type="number"
-                min="1"
-                value={datos.maxPlayers}
-                onChange={alCambiar}
-              />
-              {errores.maxPlayers && <p className="error-campo">{errores.maxPlayers}</p>}
-            </div>
-          </div>
-
-          <div className="fila-campos">
-            <div className={claseCampo('durationMinutes')}>
-              <label htmlFor="durationMinutes">Duración (minutos)</label>
-              <input
-                id="durationMinutes"
-                name="durationMinutes"
-                type="number"
-                min="1"
-                value={datos.durationMinutes}
-                onChange={alCambiar}
-              />
-              {errores.durationMinutes && (
-                <p className="error-campo">{errores.durationMinutes}</p>
-              )}
-            </div>
-
-            <div className={claseCampo('minAge')}>
-              <label htmlFor="minAge">Edad desde</label>
-              <input
-                id="minAge"
-                name="minAge"
-                type="number"
-                min="0"
-                value={datos.minAge}
-                onChange={alCambiar}
-              />
-              {errores.minAge && <p className="error-campo">{errores.minAge}</p>}
-            </div>
-          </div>
-
-          <div className="campo">
-            <label htmlFor="howToPlay">Cómo se juega</label>
-            <textarea
-              id="howToPlay"
-              name="howToPlay"
-              value={datos.howToPlay}
-              onChange={alCambiar}
-              placeholder="En tu turno... Gana el que..."
-              style={{ minHeight: 140 }}
-            />
-            <p className="ayuda">
-              Un par de párrafos explicando el turno y cómo se gana.
-            </p>
-          </div>
-        </fieldset>
-
-        {/* ---------------- Las fotos ---------------- */}
-        <div className={claseCampo('imagenes')}>
-          <label htmlFor="imagenes">
-            Fotos del producto {esEdicion && <span className="texto-gris">(opcional)</span>}
-          </label>
-          <input
-            id="imagenes"
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/gif"
-            multiple
-            onChange={alElegirArchivos}
-          />
-          {errores.imagenes ? (
-            <p className="error-campo">{errores.imagenes}</p>
-          ) : (
-            <p className="ayuda">
-              Podés elegir varias a la vez. Hasta 5 MB cada una.
-              {esEdicion && ' Si subís fotos nuevas, reemplazan a todas las actuales.'}
-            </p>
-          )}
-        </div>
-
-        {/* Las fotos que ya tenía el producto */}
-        {esEdicion && imagenesActuales.length > 0 && archivos.length === 0 && (
-          <div className="campo">
-            <label>Fotos actuales</label>
-            <div className="galeria-chica">
-              {imagenesActuales.map((imagen, indice) => (
-                <div key={indice} className="galeria-item">
-                  <img src={imagenBase64(imagen)} alt="" />
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Las fotos nuevas que acaba de elegir */}
-        {previsualizaciones.length > 0 && (
-          <div className="campo">
-            <label>
-              {esEdicion ? 'Fotos nuevas (reemplazan a las actuales)' : 'Fotos elegidas'}
-            </label>
-            <div className="galeria-chica">
-              {previsualizaciones.map((url, indice) => (
-                <div key={url} className="galeria-item">
-                  <img src={url} alt="" />
-                  <button
-                    type="button"
-                    className="galeria-quitar"
-                    onClick={() => quitarArchivo(indice)}
-                    aria-label="Quitar esta foto"
-                  >
-                    {'✕'}
-                  </button>
-                  {indice === 0 && <span className="galeria-principal">Principal</span>}
-                </div>
-              ))}
-            </div>
-            <p className="ayuda">
-              La primera foto es la que se ve en el catálogo y en el carrito.
-            </p>
-          </div>
-        )}
+        <SelectorFotos
+          archivos={archivos}
+          imagenesActuales={imagenesActuales}
+          esEdicion={esEdicion}
+          error={errores.imagenes}
+          alElegir={alElegirArchivos}
+          alQuitar={quitarArchivo}
+        />
 
         <div className="formulario-acciones">
           <Link to="/admin/productos" className="boton boton-borde">

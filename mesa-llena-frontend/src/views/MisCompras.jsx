@@ -16,7 +16,7 @@ import Aviso from '../components/Aviso';
 import Cargando from '../components/Cargando';
 import Paginador from '../components/Paginador';
 import Vacio from '../components/Vacio';
-import { fechaHora, precio } from '../formato';
+import TarjetaOrden from '../components/TarjetaOrden';
 import { cargarMisOrdenes } from '../store/ordenesSlice';
 
 const POR_PAGINA = 10;
@@ -77,58 +77,9 @@ function MisCompras() {
       ) : (
         <>
           <ul className="lista-ordenes">
-            {ordenes.map((orden) => {
-              // Cuántas unidades se llevó en total, que no es lo mismo que
-              // cuántos productos distintos tiene la compra.
-              const unidades = orden.items.reduce((suma, item) => suma + item.quantity, 0);
-
-              return (
-                <li key={orden.id}>
-                  <Link to={`/mis-compras/${orden.id}`} className="orden panel">
-                    <div className="orden-datos">
-                      <div className="orden-encabezado">
-                        <h3 className="sin-margen">Compra #{orden.id}</h3>
-                        <span className="etiqueta etiqueta-confirmada">Confirmada</span>
-                      </div>
-
-                      <p className="texto-chico texto-gris sin-margen">
-                        {fechaHora(orden.date)} &middot; {unidades}{' '}
-                        {unidades === 1 ? 'unidad' : 'unidades'}
-                        {/* Las compras anteriores al pago no tienen tarjeta */}
-                        {orden.cardLast4 && (
-                          <>
-                            {' '}
-                            &middot; {orden.cardBrand === 'TARJETA' ? 'Tarjeta' : orden.cardBrand}{' '}
-                            terminada en {orden.cardLast4}
-                          </>
-                        )}
-                      </p>
-
-                      <ul className="orden-productos">
-                        {/* Los primeros tres nombres, como adelanto */}
-                        {orden.items.slice(0, 3).map((item) => (
-                          <li key={item.id}>
-                            {item.productName}
-                            {item.quantity > 1 && (
-                              <span className="texto-gris"> x{item.quantity}</span>
-                            )}
-                          </li>
-                        ))}
-                        {orden.items.length > 3 && (
-                          <li className="texto-gris">y {orden.items.length - 3} más</li>
-                        )}
-                      </ul>
-                    </div>
-
-                    <div className="orden-total">
-                      <span className="texto-chico texto-gris">Total</span>
-                      <strong>{precio(orden.total)}</strong>
-                      <span className="orden-ver">Ver detalle &rarr;</span>
-                    </div>
-                  </Link>
-                </li>
-              );
-            })}
+            {ordenes.map((orden) => (
+              <TarjetaOrden key={orden.id} orden={orden} />
+            ))}
           </ul>
 
           <Paginador pagina={pagina} totalPaginas={totalPaginas} alCambiarPagina={setPagina} />

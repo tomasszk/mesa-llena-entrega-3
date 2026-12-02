@@ -23,11 +23,10 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom';
 import Aviso from '../components/Aviso';
 import Cargando from '../components/Cargando';
-import Icono from '../components/Icono';
-import LineaCarrito from '../components/LineaCarrito';
+import ListaCarrito from '../components/ListaCarrito';
 import PasosCompra from '../components/PasosCompra';
+import ResumenCarrito from '../components/ResumenCarrito';
 import Vacio from '../components/Vacio';
-import { precio } from '../formato';
 import {
   cambiarCantidad as cambiarCantidadThunk,
   limpiarErrorCarrito,
@@ -35,6 +34,7 @@ import {
   vaciarCarrito,
 } from '../store/carritoSlice';
 import { avisar } from '../store/avisosSlice';
+import { confirmar } from '../alertas';
 
 function Carrito() {
   /*
@@ -79,8 +79,14 @@ function Carrito() {
 
   /** Vacía el carrito completo. */
   async function vaciar() {
-    // Es una acción destructiva, así que pedimos confirmación.
-    if (!window.confirm('¿Seguro que querés vaciar el carrito?')) return;
+    // Es una acción destructiva, así que pedimos confirmación (SweetAlert2).
+    const confirmado = await confirmar({
+      titulo: '¿Vaciar el carrito?',
+      texto: 'Se van a sacar todos los productos que agregaste.',
+      textoConfirmar: 'Sí, vaciarlo',
+      peligro: true,
+    });
+    if (!confirmado) return;
 
     try {
       await dispatch(vaciarCarrito()).unwrap();
@@ -157,63 +163,20 @@ function Carrito() {
         </Vacio>
       ) : (
         <div className="carrito">
-          <ul className="carrito-lista panel">
-            {items.map((item) => (
-              <LineaCarrito
-                key={item.id}
-                item={item}
-                alCambiarCantidad={cambiarCantidad}
-                alQuitar={quitar}
-                ocupado={ocupado}
-              />
-            ))}
-          </ul>
+          <ListaCarrito
+            items={items}
+            ocupado={ocupado}
+            alCambiarCantidad={cambiarCantidad}
+            alQuitar={quitar}
+          />
 
-          {/* ---------------- Resumen y checkout ---------------- */}
-          <aside className="carrito-resumen panel">
-            <h2>Resumen</h2>
-
-            <ul className="resumen-lineas">
-              {items.map((item) => (
-                <li key={item.id}>
-                  <span className="texto-chico">
-                    {item.productName}
-                    <span className="texto-gris"> x{item.quantity}</span>
-                  </span>
-                  <span className="texto-chico numero">{precio(item.subtotal)}</span>
-                </li>
-              ))}
-            </ul>
-
-            <div className="resumen-total">
-              <span>Total</span>
-              {/* Este total viene calculado del backend */}
-              <strong>{precio(carrito.total)}</strong>
-            </div>
-
-            {hayProblemaDeStock && (
-              <Aviso tipo="error">
-                Hay productos con más unidades de las que quedan en stock. Ajustá las cantidades
-                para poder comprar.
-              </Aviso>
-            )}
-
-            {/* El checkout se hace en el paso siguiente, después de elegir
-                cómo pagar. Acá solo avanzamos a esa pantalla. */}
-            <button
-              type="button"
-              className="boton boton-coral boton-ancho"
-              onClick={() => navegar('/pagar')}
-              disabled={ocupado || hayProblemaDeStock}
-            >
-              Continuar al pago
-              <Icono nombre="flecha" />
-            </button>
-
-            <p className="texto-chico texto-gris centrado" style={{ marginTop: '.75rem' }}>
-              En el próximo paso elegís si pagás con crédito o débito, y en cuántas cuotas.
-            </p>
-          </aside>
+          <ResumenCarrito
+            items={items}
+            total={carrito.total}
+            hayProblemaDeStock={hayProblemaDeStock}
+            ocupado={ocupado}
+            alContinuar={() => navegar('/pagar')}
+          />
         </div>
       )}
     </div>

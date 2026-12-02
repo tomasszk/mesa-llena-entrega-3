@@ -65,6 +65,7 @@ src/
 ├── App.css           Los estilos de cada componente
 ├── formato.js        Precios, fechas e imágenes en Base64
 ├── tarjeta.js        Validaciones del formulario de pago (Luhn, vencimiento, marca)
+├── alertas.js        Las confirmaciones con SweetAlert2 (confirmar)
 ├── assets/           La foto de la portada del catálogo
 │
 ├── store/            Redux Toolkit: el store y un slice por entidad
@@ -89,9 +90,60 @@ src/
 │   ├── ordenes.js        /orders       (checkout, historial y ventas)
 │   └── usuarios.js       /users        (administración de cuentas)
 │
-├── components/       Piezas reutilizables (navbar, tarjetas, avisos...)
-└── views/            Una por pantalla
+├── components/       Las partes de cada pantalla, una responsabilidad cada una
+└── views/            Una por pantalla: coordinan y arman la pantalla con componentes
     └── admin/        Las del panel de la tienda (productos, ventas, categorías...)
+```
+
+## Vistas y componentes
+
+La regla que seguimos: **la vista coordina y los componentes dibujan.** La vista es
+la pantalla de una ruta: lee el store, despacha las acciones y decide qué hacer en
+cada caso. Cada parte de la pantalla es un componente con **una sola
+responsabilidad**, que recibe los datos por props y avisa con funciones (`alAgregar`,
+`alCambiar`...). Si un componente hacía más de una cosa, lo dividimos.
+
+| Vista | Componentes que la arman |
+|---|---|
+| `Catalogo` | `PortadaCatalogo`, `FiltroCategorias`, `Filtros` (con `FiltroBusqueda`, `FiltroPrecio` y `FiltroStock`), `EncabezadoResultados` (con `OrdenarPor` y `SelectorVista`), `ListadoProductos` (una `TarjetaProducto` por juego), `Paginador` |
+| `DetalleProducto` | `GaleriaFotos`, `FichaJuego`, `CompraProducto`, `ComoSeJuega`, `JuegosRelacionados` (una `TarjetaChica` por juego) |
+| `Carrito` | `PasosCompra`, `ListaCarrito` (una `LineaCarrito` por ítem), `ResumenCarrito` (con `LineasResumen`) |
+| `Pagar` | `PasosCompra`, `AvisoPagoRechazado`, `MedioDePago`, `TarjetaVisual`, `CamposTarjeta`, `SelectorCuotas`, `ResumenPago` (con `LineasResumen`) |
+| `DetalleCompra` | `PasosCompra`, `ComprobanteExito`, `TablaOrden`, `DatosPago` |
+| `MisCompras` | una `TarjetaOrden` por compra, `Paginador` |
+| `AdminProductos` | `TablaProductos` (una `FilaProducto` por producto, con `CeldaEditable` y `BotonOjo`), `Paginador` |
+| `FormularioProducto` | `CamposProducto`, `CamposFicha`, `SelectorFotos` |
+| `AdminVentas` | una `TarjetaVenta` por venta, `Paginador` |
+| `AdminUsuarios` | `TablaUsuarios` (una `FilaUsuario` por cuenta), `Paginador` |
+| `AdminCategorias` | `FormularioCategoria`, `ListaCategorias` |
+| Todas | `Navbar` y `Pie`, desde `App` |
+
+### Cómo recorrer el código
+
+Para encontrar algo, la pregunta es qué es:
+
+- **¿Es una pantalla entera?** Está en `views/`.
+- **¿Es una parte de la pantalla?** Está en `components/`.
+- **¿Es un dato compartido o una acción?** Está en `store/` (el slice de esa entidad).
+- **¿Es un pedido al backend?** Está en `api/`.
+- **¿Es una regla de negocio o de seguridad?** Está en el backend.
+
+Por ejemplo, el camino de **"Agregar al carrito"**:
+
+```
+TarjetaProducto (botón)  →  ListadoProductos  →  vista Catalogo (agregar)
+  →  hook useAgregarAlCarrito  →  thunk agregarAlCarrito (carritoSlice)
+  →  api/carrito.js (POST /carts/items)  →  backend: CartServiceImpl.addItem
+  →  el slice guarda el carrito  →  el Navbar actualiza el contador
+```
+
+Y el de **"Pagar"**:
+
+```
+CamposTarjeta / MedioDePago / SelectorCuotas  →  vista Pagar (valida y paga)
+  →  thunk pagar (ordenesSlice)  →  api/ordenes.js (POST /orders/checkout)
+  →  backend: OrderServiceImpl.checkout + PaymentServiceImpl.charge
+  →  vista DetalleCompra: ComprobanteExito, TablaOrden, DatosPago
 ```
 
 ## Las vistas
@@ -157,6 +209,13 @@ se hizo ahí y el resto de `api/` quedó igual.
 **Sin librería de estilos.** La profesora pidió elegir una sola y no mezclarlas.
 Elegimos no usar ninguna: CSS propio con variables, así el frontend queda liviano.
 Toda la paleta está en `:root` dentro de `index.css`.
+
+**Confirmaciones con SweetAlert2.** Antes de ocultar un producto, vaciar el carrito
+o cambiar los permisos de una cuenta se pide confirmación. Antes usábamos
+`window.confirm`, el cuadro nativo del navegador; la profesora recomendó
+[SweetAlert2](https://sweetalert2.github.io), así que ahora es un `Swal.fire` como en
+sus ejemplos, con los colores de la tienda. Está en `alertas.js` (`confirmar`), así
+todas las confirmaciones se ven igual.
 
 **Sin manipulación del DOM.** Nada de `document.getElementById` ni `innerHTML`
 para cambiar la pantalla. Todo pasa por estado de React.

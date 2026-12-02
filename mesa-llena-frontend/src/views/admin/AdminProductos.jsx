@@ -18,9 +18,14 @@
    dedicado para cada una (PATCH /products/{id}/stock y /discount). No hace
    falta abrir el formulario completo para tocar un número.
 
-   Con Redux: la lista sale del productosSlice, y cambiar stock, descuento o
-   dar de baja son thunks. Cuando el backend responde, el slice reemplaza (o
-   saca) el producto en la lista, así que no hace falta volver a pedirla.
+   Con Redux: la lista sale del productosSlice, y cambiar stock, descuento,
+   ocultar y mostrar son thunks. Cuando el backend responde, el slice
+   actualiza el producto en la lista, así que no hace falta volver a pedirla.
+
+   La vista coordina y los componentes dibujan. Esta vista pide la lista,
+   valida y despacha cada acción. La tabla es TablaProductos, que dibuja una
+   FilaProducto por producto; cada fila usa CeldaEditable para el stock y el
+   descuento, y BotonOjo para ocultar y mostrar.
    ========================================================================== */
 
 import { useEffect, useState } from 'react';
@@ -28,10 +33,9 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import Aviso from '../../components/Aviso';
 import Cargando from '../../components/Cargando';
-import Icono from '../../components/Icono';
 import Paginador from '../../components/Paginador';
+import TablaProductos from '../../components/TablaProductos';
 import Vacio from '../../components/Vacio';
-import { precio, primeraImagen } from '../../formato';
 import {
   cambiarDescuento,
   cambiarStock,
@@ -40,6 +44,7 @@ import {
   reactivar,
 } from '../../store/productosSlice';
 import { avisar } from '../../store/avisosSlice';
+import { confirmar } from '../../alertas';
 
 const POR_PAGINA = 15;
 
@@ -130,12 +135,18 @@ function AdminProductos() {
    * esa fila: no hace falta volver a pedir la tabla.
    */
   async function alternarVisibilidad(producto) {
+    // Ocultar saca el producto del catálogo y de los carritos: preguntamos
+    // antes, con un cuadro de SweetAlert2. Volver a mostrarlo no rompe nada,
+    // así que eso no necesita confirmación.
     if (producto.active) {
-      const confirmado = window.confirm(
-        `¿Ocultar "${producto.name}" del catálogo?\n\n` +
-          'Deja de verse en la tienda y se saca de los carritos. Las compras ya hechas ' +
-          'no se tocan, y lo podés volver a mostrar con el mismo ojito.',
-      );
+      const confirmado = await confirmar({
+        titulo: `¿Ocultar "${producto.name}"?`,
+        texto:
+          'Deja de verse en el catálogo y se saca de los carritos. Las compras ya hechas no ' +
+          'se tocan, y lo podés volver a mostrar con el mismo ojito.',
+        textoConfirmar: 'Sí, ocultarlo',
+        peligro: true,
+      });
       if (!confirmado) return;
     }
 
@@ -192,216 +203,16 @@ function AdminProductos() {
         </Vacio>
       ) : (
         <>
-          <div className="panel">
-            <div className="tabla-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th></th>
-                    <th>Producto</th>
-                    <th>Categoría</th>
-                    <th className="numero">Precio</th>
-                    <th className="numero">Descuento</th>
-                    <th className="numero">Precio final</th>
-                    <th className="numero">Stock</th>
-                    <th></th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {productos.map((producto) => {
-                    const imagen = primeraImagen(producto);
-                    const editandoStock =
-                      edicion?.id === producto.id && edicion.campo === 'stock';
-                    const editandoDescuento =
-                      edicion?.id === producto.id && edicion.campo === 'discount';
-
-                    return (
-                      // Los ocultos siguen en la tabla, en gris, para poder
-                      // volver a mostrarlos con el ojito.
-                      <tr key={producto.id} className={producto.active ? undefined : 'fila-oculta'}>
-                        <td>
-                          <div className="miniatura-tabla">
-                            {imagen ? (
-                              <img src={imagen} alt="" />
-                            ) : (
-                              <div className="imagen-faltante" aria-hidden="true">
-                                {'\u{1F3B2}'}
-                              </div>
-                            )}
-                          </div>
-                        </td>
-
-                        <td>
-                          {/* Oculto no tiene página pública: el detalle daría 404 */}
-                          {producto.active ? (
-                            <Link to={`/productos/${producto.id}`}>
-                              <strong>{producto.name}</strong>
-                            </Link>
-                          ) : (
-                            <strong>{producto.name}</strong>
-                          )}
-                          <br />
-                          <span className="texto-chico texto-gris">#{producto.id}</span>
-                          {!producto.active && (
-                            <span className="etiqueta etiqueta-oculto">Oculto</span>
-                          )}
-                        </td>
-
-                        <td>
-                          <span className="etiqueta etiqueta-categoria">
-                            {producto.categoryDescription}
-                          </span>
-                        </td>
-
-                        <td className="numero">{precio(producto.price)}</td>
-
-                        {/* ---- Descuento editable ---- */}
-                        <td className="numero">
-                          {editandoDescuento ? (
-                            <div className="edicion-celda">
-                              <input
-                                type="number"
-                                min="0"
-                                max="100"
-                                value={edicion.valor}
-                                onChange={(e) =>
-                                  setEdicion({ ...edicion, valor: e.target.value })
-                                }
-                                onFocus={(e) => e.target.select()}
-                                autoFocus
-                              />
-                              <button
-                                type="button"
-                                className="boton boton-secundario boton-chico"
-                                onClick={guardarEdicion}
-                                disabled={ocupado}
-                              >
-                                {'✓'}
-                              </button>
-                              <button
-                                type="button"
-                                className="boton boton-borde boton-chico"
-                                onClick={() => setEdicion(null)}
-                                disabled={ocupado}
-                              >
-                                {'✕'}
-                              </button>
-                            </div>
-                          ) : (
-                            <button
-                              type="button"
-                              className="boton-texto"
-                              onClick={() => empezarEdicion(producto, 'discount')}
-                              disabled={!producto.active}
-                              title={producto.active ? 'Editar el descuento' : 'Mostralo para poder editarlo'}
-                            >
-                              {producto.discount > 0 ? `${producto.discount}%` : 'sin descuento'}
-                            </button>
-                          )}
-                        </td>
-
-                        <td className="numero">
-                          <strong>{precio(producto.finalPrice)}</strong>
-                        </td>
-
-                        {/* ---- Stock editable ---- */}
-                        <td className="numero">
-                          {editandoStock ? (
-                            <div className="edicion-celda">
-                              <input
-                                type="number"
-                                min="0"
-                                value={edicion.valor}
-                                onChange={(e) =>
-                                  setEdicion({ ...edicion, valor: e.target.value })
-                                }
-                                onFocus={(e) => e.target.select()}
-                                autoFocus
-                              />
-                              <button
-                                type="button"
-                                className="boton boton-secundario boton-chico"
-                                onClick={guardarEdicion}
-                                disabled={ocupado}
-                              >
-                                {'✓'}
-                              </button>
-                              <button
-                                type="button"
-                                className="boton boton-borde boton-chico"
-                                onClick={() => setEdicion(null)}
-                                disabled={ocupado}
-                              >
-                                {'✕'}
-                              </button>
-                            </div>
-                          ) : (
-                            <button
-                              type="button"
-                              className="boton-texto"
-                              onClick={() => empezarEdicion(producto, 'stock')}
-                              disabled={!producto.active}
-                              title={producto.active ? 'Editar el stock' : 'Mostralo para poder editarlo'}
-                            >
-                              {producto.stock === 0 ? (
-                                <span className="etiqueta etiqueta-agotado">Agotado</span>
-                              ) : (
-                                producto.stock
-                              )}
-                            </button>
-                          )}
-                        </td>
-
-                        <td>
-                          <div className="celda-acciones acciones-producto">
-                            {producto.active ? (
-                              <Link
-                                to={`/admin/productos/${producto.id}/editar`}
-                                className="boton boton-borde boton-chico"
-                              >
-                                Editar
-                              </Link>
-                            ) : (
-                              <button
-                                type="button"
-                                className="boton boton-borde boton-chico"
-                                disabled
-                                title="Mostralo para poder editarlo"
-                              >
-                                Editar
-                              </button>
-                            )}
-
-                            {/* El ojito: abierto = se ve en el catálogo */}
-                            <button
-                              type="button"
-                              className={`boton-ojo ${producto.active ? '' : 'boton-ojo-apagado'}`}
-                              onClick={() => alternarVisibilidad(producto)}
-                              disabled={ocupado}
-                              aria-pressed={producto.active}
-                              aria-label={
-                                producto.active
-                                  ? `Ocultar ${producto.name} del catálogo`
-                                  : `Volver a mostrar ${producto.name} en el catálogo`
-                              }
-                              title={
-                                producto.active
-                                  ? 'Se ve en el catálogo. Tocá para ocultarlo.'
-                                  : 'Oculto. Tocá para volver a mostrarlo.'
-                              }
-                            >
-                              <Icono nombre={producto.active ? 'ojo' : 'ojoTachado'} tamanio={20} />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <TablaProductos
+            productos={productos}
+            edicion={edicion}
+            ocupado={ocupado}
+            alEmpezarEdicion={empezarEdicion}
+            alCambiarEdicion={(valor) => setEdicion({ ...edicion, valor })}
+            alGuardarEdicion={guardarEdicion}
+            alCancelarEdicion={() => setEdicion(null)}
+            alAlternarVisibilidad={alternarVisibilidad}
+          />
 
           <Paginador pagina={pagina} totalPaginas={totalPaginas} alCambiarPagina={setPagina} />
         </>

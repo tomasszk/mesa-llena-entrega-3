@@ -1,7 +1,7 @@
 /* ==========================================================================
-   ChipsCategorias
+   FiltroCategorias
    --------------------------------------------------------------------------
-   Los botones de categoría que van arriba del catálogo.
+   El filtro por categoría: los botones ("chips") que van arriba del catálogo.
 
    Antes la categoría era una opción más adentro del formulario de filtros, y
    había que desplegar un <select> y después apretar "Buscar". Como es el filtro
@@ -22,7 +22,7 @@ const ICONOS = {
   'Party games': 'party',
 };
 
-function ChipsCategorias({ categorias, elegida, alElegir }) {
+function FiltroCategorias({ categorias, elegida, alElegir }) {
   // Sin categorías no tiene sentido mostrar la barra.
   if (categorias.length === 0) return null;
 
@@ -57,4 +57,4 @@ function ChipsCategorias({ categorias, elegida, alElegir }) {
   );
 }
 
-export default ChipsCategorias;
+export default FiltroCategorias;

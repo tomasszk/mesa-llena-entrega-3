@@ -18,40 +18,44 @@
    De la tarjeta, el backend guarda solo la marca y los últimos 4 números. El
    número completo y el código de seguridad no se guardan en ningún lado: ni
    en la base de datos, ni en el localStorage, ni en el store de Redux (los
-   datos de la tarjeta son estado local de este formulario y se borran
-   después de pagar).
+   datos de la tarjeta son estado local de esta vista y se borran después de
+   pagar).
 
    Con Redux: el carrito sale del carritoSlice y el pago es el thunk "pagar"
    del ordenesSlice, que guarda si está procesando, el error y si la tarjeta
    fue rechazada. Cuando el pago sale bien, el carritoSlice se vacía solo
    (escucha la acción pagar.fulfilled).
+
+   La vista coordina y los componentes dibujan. Esta vista guarda lo que se
+   carga, valida y manda el pago. Cada parte de la pantalla es un componente:
+
+     PasosCompra          la barrita Carrito → Pago → Comprobante
+     AvisoPagoRechazado   el cartel cuando la tarjeta se rechaza (402)
+     MedioDePago          crédito o débito
+     TarjetaVisual        el dibujo de la tarjeta
+     CamposTarjeta        número, titular, vencimiento y código
+     SelectorCuotas       las cuotas sin interés (solo con crédito)
+     ResumenPago          el resumen de la compra al costado
    ========================================================================== */
 
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom';
 import Aviso from '../components/Aviso';
+import AvisoPagoRechazado from '../components/AvisoPagoRechazado';
+import CamposTarjeta from '../components/CamposTarjeta';
 import Cargando from '../components/Cargando';
 import Icono from '../components/Icono';
+import MedioDePago from '../components/MedioDePago';
 import PasosCompra from '../components/PasosCompra';
+import ResumenPago from '../components/ResumenPago';
+import SelectorCuotas from '../components/SelectorCuotas';
 import TarjetaVisual from '../components/TarjetaVisual';
 import Vacio from '../components/Vacio';
 import { precio } from '../formato';
 import { cargarCarrito } from '../store/carritoSlice';
 import { limpiarErrorPago, pagar as pagarThunk } from '../store/ordenesSlice';
-import {
-  detectarMarca,
-  estaVencida,
-  formatearVencimiento,
-  largoCodigo,
-  leerVencimiento,
-  pasaLuhn,
-  soloDigitos,
-  agruparNumero,
-} from '../tarjeta';
-
-/** Las cuotas sin interés que se ofrecen con crédito (las mismas que acepta el backend). */
-const OPCIONES_CUOTAS = [1, 3, 6, 12];
+import { detectarMarca, estaVencida, largoCodigo, leerVencimiento, pasaLuhn } from '../tarjeta';
 
 const TARJETA_VACIA = {
   numero: '', // solo dígitos; los espacios se agregan al mostrarlo
@@ -88,35 +92,11 @@ function Pagar() {
 
   const marca = detectarMarca(tarjeta.numero);
 
-  /* ------------------------------------------------------------------
-     Handlers de los campos. Cada uno limpia lo que se escribe para que el
-     estado tenga siempre el formato correcto (por ejemplo, solo dígitos).
-     ------------------------------------------------------------------ */
-
+  /** CamposTarjeta nos avisa cada campo ya con el formato correcto. */
   function cambiar(campo, valor) {
     setTarjeta({ ...tarjeta, [campo]: valor });
     // Al corregir un campo le sacamos el error, así no queda en rojo.
     if (errores[campo]) setErrores({ ...errores, [campo]: '' });
-  }
-
-  function cambiarNumero(evento) {
-    const digitos = soloDigitos(evento.target.value);
-    // American Express tiene 15 dígitos; el resto, 16.
-    const largoMaximo = detectarMarca(digitos) === 'AMEX' ? 15 : 16;
-    cambiar('numero', digitos.slice(0, largoMaximo));
-  }
-
-  function cambiarTitular(evento) {
-    // Solo letras (con tildes y ñ), espacios, puntos y apóstrofos.
-    cambiar('titular', evento.target.value.replace(/[^a-zA-ZÀ-ÿ\s.']/g, ''));
-  }
-
-  function cambiarVencimiento(evento) {
-    cambiar('vencimiento', formatearVencimiento(evento.target.value));
-  }
-
-  function cambiarCodigo(evento) {
-    cambiar('codigo', soloDigitos(evento.target.value).slice(0, largoCodigo(marca)));
   }
 
   function elegirMedio(medioNuevo) {
@@ -175,12 +155,6 @@ function Pagar() {
       }),
     );
 
-    // Si falló, subimos la pantalla para que se vea el cartel del error, que
-    // está arriba de todo (el botón de pagar queda abajo).
-    if (!pagarThunk.fulfilled.match(accion)) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
     // pagarThunk.fulfilled.match(accion) dice si el thunk terminó bien.
     if (pagarThunk.fulfilled.match(accion)) {
       // Borramos los datos de la tarjeta de la memoria apenas se usan.
@@ -189,7 +163,14 @@ function Pagar() {
       // Al comprobante. El state le avisa que venimos de pagar, para que
       // muestre el cartel de "pago aprobado".
       navegar(`/mis-compras/${accion.payload.id}`, { state: { recienComprada: true } });
-    } else if (accion.payload?.status === 402) {
+      return;
+    }
+
+    // Falló: subimos la pantalla para que se vea el cartel del error, que
+    // está arriba de todo (el botón de pagar queda abajo).
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    if (accion.payload?.status === 402) {
       // La pasarela rechazó la tarjeta: el carrito sigue igual, que pruebe
       // con otra. Borramos el código de seguridad, como hace cualquier tienda.
       setTarjeta({ ...tarjeta, codigo: '' });
@@ -233,6 +214,7 @@ function Pagar() {
   }
 
   const hayProblemaDeStock = items.some((item) => item.quantity > item.stock);
+  // El total lo calcula el backend, no el frontend.
   const total = Number(carrito.total);
 
   return (
@@ -251,15 +233,7 @@ function Pagar() {
 
       {/* Pago rechazado: lo mostramos aparte y bien visible */}
       {rechazado ? (
-        <div className="pago-rechazado" role="alert">
-          <span className="pago-rechazado-icono" aria-hidden="true">
-            <Icono nombre="cruz" tamanio={22} grosor={2.6} />
-          </span>
-          <div>
-            <strong>No pudimos cobrar con esta tarjeta</strong>
-            <p className="sin-margen">{error}</p>
-          </div>
-        </div>
+        <AvisoPagoRechazado mensaje={error} />
       ) : (
         <Aviso tipo="error" alCerrar={() => dispatch(limpiarErrorPago())}>
           {error}
@@ -274,34 +248,8 @@ function Pagar() {
       )}
 
       <div className="pago">
-        {/* ---------------- Formulario ---------------- */}
         <form className="pago-formulario panel" onSubmit={pagar} noValidate>
-          <fieldset className="pago-medios">
-            <legend className="pago-titulo">Medio de pago</legend>
-
-            {[
-              { valor: 'CREDIT_CARD', texto: 'Tarjeta de crédito', detalle: 'Hasta 12 cuotas sin interés' },
-              { valor: 'DEBIT_CARD', texto: 'Tarjeta de débito', detalle: 'En un solo pago' },
-            ].map((opcion) => (
-              <label
-                key={opcion.valor}
-                className={`pago-medio ${medio === opcion.valor ? 'elegido' : ''}`}
-              >
-                <input
-                  type="radio"
-                  name="medio"
-                  value={opcion.valor}
-                  checked={medio === opcion.valor}
-                  onChange={() => elegirMedio(opcion.valor)}
-                />
-                <Icono nombre="tarjeta" tamanio={24} />
-                <span>
-                  <strong>{opcion.texto}</strong>
-                  <span className="texto-chico texto-gris">{opcion.detalle}</span>
-                </span>
-              </label>
-            ))}
-          </fieldset>
+          <MedioDePago medio={medio} alElegir={elegirMedio} />
 
           <div className="pago-tarjeta">
             <TarjetaVisual
@@ -314,80 +262,16 @@ function Pagar() {
             />
 
             <div className="pago-campos">
-              <div className={`campo ${errores.numero ? 'campo-invalido' : ''}`}>
-                <label htmlFor="numero">Número de tarjeta</label>
-                <input
-                  id="numero"
-                  inputMode="numeric"
-                  autoComplete="cc-number"
-                  placeholder="1234 5678 9012 3456"
-                  value={agruparNumero(tarjeta.numero)}
-                  onChange={cambiarNumero}
-                />
-                {errores.numero && <p className="error-campo">{errores.numero}</p>}
-              </div>
-
-              <div className={`campo ${errores.titular ? 'campo-invalido' : ''}`}>
-                <label htmlFor="titular">Nombre del titular</label>
-                <input
-                  id="titular"
-                  autoComplete="cc-name"
-                  placeholder="Como figura en la tarjeta"
-                  value={tarjeta.titular}
-                  onChange={cambiarTitular}
-                  maxLength={60}
-                />
-                {errores.titular && <p className="error-campo">{errores.titular}</p>}
-              </div>
-
-              <div className="fila-campos">
-                <div className={`campo ${errores.vencimiento ? 'campo-invalido' : ''}`}>
-                  <label htmlFor="vencimiento">Vencimiento</label>
-                  <input
-                    id="vencimiento"
-                    inputMode="numeric"
-                    autoComplete="cc-exp"
-                    placeholder="MM/AA"
-                    value={tarjeta.vencimiento}
-                    onChange={cambiarVencimiento}
-                  />
-                  {errores.vencimiento && <p className="error-campo">{errores.vencimiento}</p>}
-                </div>
-
-                <div className={`campo ${errores.codigo ? 'campo-invalido' : ''}`}>
-                  <label htmlFor="codigo">Código de seguridad</label>
-                  <input
-                    id="codigo"
-                    type="password"
-                    inputMode="numeric"
-                    autoComplete="cc-csc"
-                    placeholder={marca === 'AMEX' ? '4 dígitos' : '3 dígitos'}
-                    value={tarjeta.codigo}
-                    onChange={cambiarCodigo}
-                    onFocus={() => setMostrarDorso(true)}
-                    onBlur={() => setMostrarDorso(false)}
-                  />
-                  {errores.codigo && <p className="error-campo">{errores.codigo}</p>}
-                </div>
-              </div>
+              <CamposTarjeta
+                tarjeta={tarjeta}
+                marca={marca}
+                errores={errores}
+                alCambiar={cambiar}
+                alMostrarDorso={setMostrarDorso}
+              />
 
               {medio === 'CREDIT_CARD' && (
-                <div className="campo">
-                  <label htmlFor="cuotas">Cuotas</label>
-                  <select
-                    id="cuotas"
-                    value={cuotas}
-                    onChange={(e) => setCuotas(Number(e.target.value))}
-                  >
-                    {OPCIONES_CUOTAS.map((n) => (
-                      <option key={n} value={n}>
-                        {n === 1
-                          ? `1 pago de ${precio(total)}`
-                          : `${n} cuotas sin interés de ${precio(total / n)}`}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <SelectorCuotas cuotas={cuotas} total={total} alCambiar={setCuotas} />
               )}
             </div>
           </div>
@@ -408,34 +292,7 @@ function Pagar() {
           </p>
         </form>
 
-        {/* ---------------- Resumen ---------------- */}
-        <aside className="carrito-resumen panel">
-          <h2>Tu compra</h2>
-
-          <ul className="resumen-lineas">
-            {items.map((item) => (
-              <li key={item.id}>
-                <span className="texto-chico">
-                  {item.productName}
-                  <span className="texto-gris"> x{item.quantity}</span>
-                </span>
-                <span className="texto-chico numero">{precio(item.subtotal)}</span>
-              </li>
-            ))}
-          </ul>
-
-          <div className="resumen-total">
-            <span>Total</span>
-            {/* El total lo calcula el backend, no el frontend */}
-            <strong>{precio(total)}</strong>
-          </div>
-
-          {cuotas > 1 && (
-            <p className="texto-chico texto-gris sin-margen" style={{ textAlign: 'right' }}>
-              {cuotas} cuotas sin interés de {precio(total / cuotas)}
-            </p>
-          )}
-        </aside>
+        <ResumenPago items={items} total={total} cuotas={cuotas} />
       </div>
     </div>
   );

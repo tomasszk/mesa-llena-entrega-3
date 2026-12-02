@@ -15,36 +15,37 @@
      error con useSelector.
    - Los filtros, el orden, la página y la vista (grilla o lista) siguen en
      useState: son de esta pantalla nada más, ningún otro componente los usa.
+
+   La vista coordina y los componentes dibujan. Esta vista guarda el estado,
+   pide los datos y decide qué hacer en cada acción; cada parte de la
+   pantalla es un componente con una sola responsabilidad:
+
+     PortadaCatalogo        la portada de arriba
+     FiltroCategorias       el filtro por categoría (los chips)
+     Filtros                la barra de filtros:
+       FiltroBusqueda         el texto
+       FiltroPrecio           el rango de precios
+       FiltroStock            "solo con stock"
+     EncabezadoResultados   cuántos hay, con OrdenarPor y SelectorVista
+     ListadoProductos       el listado, con una TarjetaProducto por juego
+     Paginador              las páginas
    ========================================================================== */
 
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useSearchParams } from 'react-router-dom';
-import ChipsCategorias from '../components/ChipsCategorias';
-import Filtros from '../components/Filtros';
-import TarjetaProducto from '../components/TarjetaProducto';
-import Paginador from '../components/Paginador';
 import Aviso from '../components/Aviso';
-import TarjetaEsqueleto from '../components/TarjetaEsqueleto';
-import Vacio from '../components/Vacio';
-import Icono from '../components/Icono';
-import fotoPortada from '../assets/portada.jpg';
+import EncabezadoResultados from '../components/EncabezadoResultados';
+import FiltroCategorias from '../components/FiltroCategorias';
+import Filtros from '../components/Filtros';
+import ListadoProductos from '../components/ListadoProductos';
+import Paginador from '../components/Paginador';
+import PortadaCatalogo from '../components/PortadaCatalogo';
 import { cargarProductos } from '../store/productosSlice';
 import { cargarCategorias } from '../store/categoriasSlice';
 import useAgregarAlCarrito from '../hooks/useAgregarAlCarrito';
 
 const POR_PAGINA = 12;
-
-// Cuántas tarjetas "fantasma" mostramos mientras carga.
-const ESQUELETOS = 8;
-
-/** Las opciones del "Ordenar por". El value es lo que entiende el backend. */
-const ORDENES = [
-  { value: '', texto: 'Más relevantes' },
-  { value: 'priceAsc', texto: 'Menor precio' },
-  { value: 'priceDesc', texto: 'Mayor precio' },
-  { value: 'nameAsc', texto: 'Nombre (A-Z)' },
-];
 
 const SIN_FILTROS = {
   search: '',
@@ -129,8 +130,8 @@ function Catalogo() {
   }
 
   /** El orden lo resuelve el backend, así ordena todo el catálogo y no solo esta página. */
-  function cambiarOrden(evento) {
-    setOrden(evento.target.value);
+  function cambiarOrden(ordenNuevo) {
+    setOrden(ordenNuevo);
     setPagina(0);
   }
 
@@ -173,33 +174,15 @@ function Catalogo() {
 
   const nombreCategoria = categorias.find((c) => String(c.id) === categoriaId)?.description;
 
+  // Antes del primer pedido (todavía sin datos) también mostramos las
+  // tarjetas de carga, así no aparece un "no hay resultados" falso.
+  const mostrarCarga = cargando || (totalProductos == null && !error);
+
   return (
     <div className="contenedor">
-      <section className="portada">
-        <div className="portada-texto">
-          <span className="portada-sello">Juegos de mesa</span>
-          <h1>
-            Que no quede nadie
-            <br />
-            afuera de la mesa
-          </h1>
-          <p>
-            Estrategia, familiares, party games y clásicos de toda la vida. Elegí el tuyo y
-            armá la próxima partida.
-          </p>
-          {/* Un ancla común: baja hasta los resultados sin JavaScript */}
-          <a href="#resultados" className="boton boton-secundario boton-grande portada-boton">
-            <Icono nombre="bolsa" />
-            Explorá el catálogo
-            <Icono nombre="flecha" />
-          </a>
-        </div>
+      <PortadaCatalogo />
 
-        {/* La foto es decorativa: alt vacío para que el lector de pantalla la saltee */}
-        <img className="portada-foto" src={fotoPortada} alt="" />
-      </section>
-
-      <ChipsCategorias
+      <FiltroCategorias
         categorias={categorias}
         elegida={categoriaId}
         alElegir={elegirCategoria}
@@ -209,87 +192,31 @@ function Catalogo() {
 
       <Aviso tipo="error">{error}</Aviso>
 
-      {/* Encabezado de los resultados: cuántos hay, el orden y la vista */}
-      <div className="resultados-encabezado" id="resultados">
-        <h2 className="resultados-titulo">
-          {cargando || totalProductos == null
-            ? 'Juegos'
-            : totalProductos === 0
-              ? 'Ningún juego coincide con la búsqueda'
-              : `${totalProductos} ${totalProductos === 1 ? 'juego encontrado' : 'juegos encontrados'}`}
-          {nombreCategoria && <span className="resultados-categoria"> en {nombreCategoria}</span>}
-        </h2>
+      <EncabezadoResultados
+        total={totalProductos}
+        cargando={cargando}
+        categoria={nombreCategoria}
+        orden={orden}
+        alOrdenar={cambiarOrden}
+        vista={vista}
+        alCambiarVista={setVista}
+      />
 
-        <div className="resultados-controles">
-          <label className="ordenar">
-            Ordenar por:
-            <select value={orden} onChange={cambiarOrden}>
-              {ORDENES.map((opcion) => (
-                <option key={opcion.value} value={opcion.value}>
-                  {opcion.texto}
-                </option>
-              ))}
-            </select>
-          </label>
+      {/* Si hubo un error, el aviso de arriba ya lo explica: no mostramos
+          además el "no encontramos juegos". */}
+      {!(error && productos.length === 0) && (
+        <ListadoProductos
+          productos={productos}
+          cargando={mostrarCarga}
+          vista={vista}
+          alAgregar={agregar}
+          agregandoId={agregandoId}
+          motivoNoPuedeComprar={motivoNoPuedeComprar}
+        />
+      )}
 
-          <div className="selector-vista" role="group" aria-label="Cómo ver los juegos">
-            <button
-              type="button"
-              className={vista === 'grilla' ? 'activo' : ''}
-              onClick={() => setVista('grilla')}
-              aria-pressed={vista === 'grilla'}
-              aria-label="Ver en grilla"
-            >
-              <Icono nombre="grilla" />
-            </button>
-            <button
-              type="button"
-              className={vista === 'lista' ? 'activo' : ''}
-              onClick={() => setVista('lista')}
-              aria-pressed={vista === 'lista'}
-              aria-label="Ver en lista"
-            >
-              <Icono nombre="lista" />
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Los tres estados posibles: cargando, sin resultados, o la lista */}
-      {/* Antes del primer pedido (lista todavía sin datos) también mostramos
-          las tarjetas de carga, así no aparece un "no hay resultados" falso. */}
-      {cargando || (totalProductos == null && !error) ? (
-        <div className={`grilla-productos ${vista === 'lista' ? 'en-lista' : ''}`} aria-busy="true">
-          <span className="solo-lector">Buscando juegos...</span>
-          {Array.from({ length: ESQUELETOS }, (_, i) => (
-            <TarjetaEsqueleto key={i} />
-          ))}
-        </div>
-      ) : productos.length === 0 && !error ? (
-        <Vacio icono={'\u{1F50D}'} titulo="No encontramos juegos con esos filtros">
-          Probá con otra categoría, ampliá el rango de precios o limpiá la búsqueda.
-        </Vacio>
-      ) : (
-        <>
-          <div className={`grilla-productos ${vista === 'lista' ? 'en-lista' : ''}`}>
-            {productos.map((producto, indice) => (
-              <TarjetaProducto
-                key={producto.id}
-                indice={indice}
-                producto={producto}
-                alAgregar={agregar}
-                motivoNoPuedeComprar={motivoNoPuedeComprar}
-                agregando={agregandoId === producto.id}
-              />
-            ))}
-          </div>
-
-          <Paginador
-            pagina={pagina}
-            totalPaginas={totalPaginas}
-            alCambiarPagina={cambiarPagina}
-          />
-        </>
+      {!mostrarCarga && productos.length > 0 && (
+        <Paginador pagina={pagina} totalPaginas={totalPaginas} alCambiarPagina={cambiarPagina} />
       )}
     </div>
   );

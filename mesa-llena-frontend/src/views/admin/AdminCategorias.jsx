@@ -16,8 +16,8 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import Aviso from '../../components/Aviso';
-import Cargando from '../../components/Cargando';
-import Vacio from '../../components/Vacio';
+import FormularioCategoria from '../../components/FormularioCategoria';
+import ListaCategorias from '../../components/ListaCategorias';
 import { cargarCategorias, crearCategoria } from '../../store/categoriasSlice';
 import { avisar } from '../../store/avisosSlice';
 
@@ -87,55 +87,17 @@ function AdminCategorias() {
       </Aviso>
 
       <div className="dos-columnas">
-        <form className="panel" onSubmit={crear}>
-          <h2>Nueva categoría</h2>
+        <FormularioCategoria
+          descripcion={descripcion}
+          enviando={enviando}
+          alCambiar={(texto) => {
+            setDescripcion(texto);
+            setError('');
+          }}
+          alCrear={crear}
+        />
 
-          <div className="campo">
-            <label htmlFor="descripcion">Nombre</label>
-            <input
-              id="descripcion"
-              type="text"
-              value={descripcion}
-              onChange={(e) => {
-                setDescripcion(e.target.value);
-                setError('');
-              }}
-              placeholder="Estrategia, Familiares, Party..."
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="boton boton-ancho"
-            disabled={enviando || descripcion.trim() === ''}
-          >
-            {enviando ? 'Creando...' : 'Crear categoría'}
-          </button>
-        </form>
-
-        <div className="panel">
-          <h2>
-            Categorías existentes{' '}
-            <span className="texto-gris texto-chico">({categorias.length})</span>
-          </h2>
-
-          {cargando ? (
-            <Cargando texto="Cargando categorías..." />
-          ) : categorias.length === 0 ? (
-            <Vacio icono={'\u{1F3F7}'} titulo="Todavía no hay categorías">
-              Creá la primera con el formulario de al lado.
-            </Vacio>
-          ) : (
-            <ul className="lista-categorias">
-              {categorias.map((categoria) => (
-                <li key={categoria.id}>
-                  <span className="etiqueta etiqueta-categoria">{categoria.description}</span>
-                  <span className="texto-chico texto-gris">#{categoria.id}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+        <ListaCategorias categorias={categorias} cargando={cargando} />
       </div>
     </div>
   );

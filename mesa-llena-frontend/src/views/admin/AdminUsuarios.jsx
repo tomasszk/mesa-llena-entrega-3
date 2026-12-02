@@ -18,8 +18,10 @@ import { useDispatch, useSelector } from 'react-redux';
 import Aviso from '../../components/Aviso';
 import Cargando from '../../components/Cargando';
 import Paginador from '../../components/Paginador';
+import TablaUsuarios from '../../components/TablaUsuarios';
 import { cambiarRol, cargarUsuarios } from '../../store/usuariosSlice';
 import { avisar } from '../../store/avisosSlice';
+import { confirmar } from '../../alertas';
 
 const POR_PAGINA = 20;
 
@@ -49,12 +51,22 @@ function AdminUsuarios() {
   async function cambiar(cuenta) {
     const rolNuevo = cuenta.role === 'ADMIN' ? 'USER' : 'ADMIN';
 
-    const confirmado = window.confirm(
+    // Cambiar permisos es delicado: preguntamos antes, con SweetAlert2.
+    const confirmado = await confirmar(
       rolNuevo === 'ADMIN'
-        ? `¿Darle permisos de tienda a ${cuenta.username}?\n\n` +
-            'Va a poder publicar, editar y dar de baja productos, y administrar las demás cuentas.'
-        : `¿Quitarle los permisos de tienda a ${cuenta.username}?\n\n` +
-            'Va a volver a ser una cuenta de comprador.',
+        ? {
+            titulo: `¿Darle permisos de tienda a ${cuenta.username}?`,
+            texto:
+              'Va a poder publicar, editar y ocultar productos, ver las ventas y administrar ' +
+              'las demás cuentas.',
+            textoConfirmar: 'Sí, hacerla tienda',
+          }
+        : {
+            titulo: `¿Quitarle los permisos de tienda a ${cuenta.username}?`,
+            texto: 'Va a volver a ser una cuenta de comprador.',
+            textoConfirmar: 'Sí, quitarlos',
+            peligro: true,
+          },
     );
     if (!confirmado) return;
 
@@ -93,74 +105,12 @@ function AdminUsuarios() {
         <Cargando texto="Cargando las cuentas..." />
       ) : (
         <>
-          <div className="panel">
-            <div className="tabla-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Usuario</th>
-                    <th>Nombre y apellido</th>
-                    <th>Email</th>
-                    <th>Permisos</th>
-                    <th></th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {usuarios.map((cuenta) => {
-                    // Comparamos por username porque es lo que tenemos de la
-                    // cuenta logueada en el store (authSlice).
-                    const esMiCuenta = cuenta.username === usuario.username;
-                    const esAdmin = cuenta.role === 'ADMIN';
-
-                    return (
-                      <tr key={cuenta.id}>
-                        <td>
-                          <strong>{cuenta.username}</strong>
-                          {esMiCuenta && (
-                            <span className="texto-chico texto-gris"> (vos)</span>
-                          )}
-                        </td>
-                        <td>
-                          {cuenta.name} {cuenta.surname}
-                        </td>
-                        <td className="texto-chico">{cuenta.email}</td>
-                        <td>
-                          <span
-                            className={`etiqueta ${esAdmin ? 'etiqueta-admin' : 'etiqueta-user'}`}
-                          >
-                            {esAdmin ? 'Tienda' : 'Comprador'}
-                          </span>
-                        </td>
-                        <td>
-                          <div className="celda-acciones">
-                            {esMiCuenta ? (
-                              <span className="texto-chico texto-gris">
-                                No podés cambiar tu propio rol
-                              </span>
-                            ) : (
-                              <button
-                                type="button"
-                                className={`boton boton-chico ${esAdmin ? 'boton-peligro' : 'boton-borde'}`}
-                                onClick={() => cambiar(cuenta)}
-                                disabled={cambiandoId === cuenta.id}
-                              >
-                                {cambiandoId === cuenta.id
-                                  ? 'Cambiando...'
-                                  : esAdmin
-                                    ? 'Quitar permisos de tienda'
-                                    : 'Dar permisos de tienda'}
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <TablaUsuarios
+            cuentas={usuarios}
+            usernameActual={usuario.username}
+            cambiandoId={cambiandoId}
+            alCambiarRol={cambiar}
+          />
 
           <Paginador pagina={pagina} totalPaginas={totalPaginas} alCambiarPagina={setPagina} />
         </>

@@ -17,6 +17,11 @@
    Eso lo sabemos por el state que nos manda la vista de Pago al navegar hasta
    acá: si alguien entra a esta dirección más tarde, no hay state y el cartel
    no se muestra.
+
+   La vista coordina y los componentes dibujan:
+     ComprobanteExito   el cartel de "¡Pago aprobado!"
+     TablaOrden         los productos, con lo que se pagó, y el total
+     DatosPago          cómo se pagó (tarjeta, cuotas y código)
    ========================================================================== */
 
 import { useEffect } from 'react';
@@ -24,9 +29,11 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import Aviso from '../components/Aviso';
 import Cargando from '../components/Cargando';
-import Icono from '../components/Icono';
+import ComprobanteExito from '../components/ComprobanteExito';
+import DatosPago from '../components/DatosPago';
 import PasosCompra from '../components/PasosCompra';
-import { fechaHora, precio } from '../formato';
+import TablaOrden from '../components/TablaOrden';
+import { fechaHora } from '../formato';
 import { buscarOrden, cargarOrden } from '../store/ordenesSlice';
 
 function DetalleCompra() {
@@ -84,18 +91,7 @@ function DetalleCompra() {
       {recienComprada && (
         <>
           <PasosCompra actual={3} />
-
-          <div className="comprobante-exito">
-            <div className="comprobante-icono" aria-hidden="true">
-              {'✓'}
-            </div>
-            <div>
-              <h2 className="sin-margen">¡Pago aprobado! Tu compra está confirmada</h2>
-              <p className="sin-margen">
-                Ya descontamos el stock de cada juego y te guardamos la compra en tu historial.
-              </p>
-            </div>
-          </div>
+          <ComprobanteExito />
         </>
       )}
 
@@ -113,113 +109,9 @@ function DetalleCompra() {
         </Link>
       </div>
 
-      <div className="panel">
-        <div className="tabla-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Producto</th>
-                <th className="numero">Precio unitario</th>
-                <th className="numero">Descuento</th>
-                <th className="numero">Cantidad</th>
-                <th className="numero">Subtotal</th>
-              </tr>
-            </thead>
-            <tbody>
-              {orden.items.map((item) => {
-                /*
-                 * Cuidado con el precio que se muestra: la orden guarda
-                 * unitPrice como el precio DE LISTA y el descuento aparte, así
-                 * que mostrar unitPrice tal cual no cierra con el subtotal
-                 * (54.999 x 2 no da 93.498,30). Lo que pago el usuario por
-                 * unidad sale de dividir el subtotal por la cantidad, que
-                 * además lo calculó el backend. El precio de lista queda
-                 * tachado al lado, igual que en el catálogo y en el carrito.
-                 */
-                const pagadoPorUnidad = Number(item.subtotal) / item.quantity;
+      <TablaOrden items={orden.items} total={orden.total} />
 
-                return (
-                  <tr key={item.id}>
-                    <td>
-                      {/* El producto puede haber sido dado de baja después de
-                          la compra. El nombre quedó guardado en la orden, así
-                          que la compra se sigue viendo bien igual. */}
-                      <Link to={`/productos/${item.productId}`}>{item.productName}</Link>
-                    </td>
-                    <td className="numero">
-                      {precio(pagadoPorUnidad)}
-                      {item.discount > 0 && (
-                        <>
-                          <br />
-                          <span className="precio-tachado">{precio(item.unitPrice)}</span>
-                        </>
-                      )}
-                    </td>
-                    <td className="numero">
-                      {item.discount > 0 ? (
-                        <span className="etiqueta etiqueta-oferta">-{item.discount}%</span>
-                      ) : (
-                        <span className="texto-gris">&mdash;</span>
-                      )}
-                    </td>
-                    <td className="numero">{item.quantity}</td>
-                    <td className="numero">
-                      <strong>{precio(item.subtotal)}</strong>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="resumen-total" style={{ marginTop: '1rem' }}>
-          <span>Total de la compra</span>
-          <strong>{precio(orden.total)}</strong>
-        </div>
-      </div>
-
-      {/* Datos del pago. Las compras que se hicieron antes de que existiera
-          el pago simulado no los tienen, y en ese caso no se muestra nada. */}
-      {orden.cardLast4 && (
-        <div className="panel comprobante-pago">
-          <h2 className="pago-titulo">
-            <Icono nombre="tarjeta" />
-            Pago
-          </h2>
-
-          <dl className="datos-pago">
-            <div>
-              <dt>Medio de pago</dt>
-              <dd>{orden.paymentMethod === 'DEBIT_CARD' ? 'Tarjeta de débito' : 'Tarjeta de crédito'}</dd>
-            </div>
-            <div>
-              <dt>Tarjeta</dt>
-              <dd>
-                {orden.cardBrand === 'TARJETA' ? 'Tarjeta' : orden.cardBrand} terminada en{' '}
-                {orden.cardLast4}
-              </dd>
-            </div>
-            <div>
-              <dt>Cuotas</dt>
-              <dd>
-                {orden.installments > 1
-                  ? `${orden.installments} cuotas sin interés de ${precio(orden.installmentAmount)}`
-                  : `1 pago de ${precio(orden.total)}`}
-              </dd>
-            </div>
-            <div>
-              <dt>Código de operación</dt>
-              <dd className="codigo-operacion">{orden.paymentCode}</dd>
-            </div>
-          </dl>
-
-          <p className="pago-simulado sin-margen">
-            <Icono nombre="candado" tamanio={16} />
-            Pago simulado: no se realizó ningún cobro real.
-          </p>
-        </div>
-      )}
+      <DatosPago orden={orden} />
     </div>
   );
 }
