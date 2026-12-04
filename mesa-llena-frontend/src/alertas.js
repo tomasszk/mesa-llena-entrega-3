@@ -7,8 +7,14 @@
    confirmaciones siguen su ejemplo de "¿Estás seguro?": Swal.fire con
    showCancelButton, y el resultado dice si el usuario confirmó.
 
-   Las vistas no llaman a Swal directamente: usan confirmar(), así todas las
-   confirmaciones tienen el mismo aspecto y los colores de Mesa Llena.
+   Las vistas no llaman a Swal directamente: usan confirmar() para preguntar
+   y alertar() para avisar que algo está mal cargado, así todos los cuadros
+   tienen el mismo aspecto y los colores de Mesa Llena. Ninguno es un cuadro
+   nativo del navegador.
+
+   Ojo: los avisos que dibuja el propio Chrome (por ejemplo "Cambia tu
+   contraseña" o "¿Guardar la contraseña?") no son de la página y ninguna
+   página los puede reemplazar.
    ========================================================================== */
 
 import Swal from 'sweetalert2';
@@ -45,4 +51,20 @@ export async function confirmar({ titulo, texto = '', textoConfirmar = 'Sí, seg
   });
 
   return resultado.isConfirmed;
+}
+
+/**
+ * Avisa que algo no se puede hacer así, con un solo botón para cerrar.
+ * Reemplaza a los globitos de validación del navegador.
+ *
+ *   alertar({ titulo: 'Revisá el precio', texto: 'No puede ser negativo.' });
+ */
+export function alertar({ titulo, texto = '' }) {
+  return Swal.fire({
+    title: titulo,
+    text: texto,
+    icon: 'warning',
+    confirmButtonText: 'Entendido',
+    confirmButtonColor: PETROLEO,
+  });
 }

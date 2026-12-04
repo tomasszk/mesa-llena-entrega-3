@@ -22,6 +22,7 @@ import FiltroBusqueda from './FiltroBusqueda';
 import FiltroPrecio from './FiltroPrecio';
 import FiltroStock from './FiltroStock';
 import Icono from './Icono';
+import { alertar } from '../alertas';
 
 const FILTROS_VACIOS = {
   search: '',
@@ -48,9 +49,18 @@ function Filtros({ alAplicar, cargando }) {
     // y perdemos todo el estado de React.
     evento.preventDefault();
 
+    const { minPrice: min, maxPrice: max } = borrador;
+
+    // El formulario tiene noValidate: el navegador no muestra su globito de
+    // "el valor debe ser mayor o igual a 0". Lo avisamos nosotros, con un
+    // cuadro de SweetAlert2.
+    if ((min !== '' && Number(min) < 0) || (max !== '' && Number(max) < 0)) {
+      alertar({ titulo: 'Revisá el precio', texto: 'El precio no puede ser negativo.' });
+      return;
+    }
+
     // Si el usuario puso un mínimo mayor que el máximo, los damos vuelta en
     // lugar de devolverle una lista vacía sin explicación.
-    const { minPrice: min, maxPrice: max } = borrador;
     const alReves = min !== '' && max !== '' && Number(min) > Number(max);
 
     alAplicar(alReves ? { ...borrador, minPrice: max, maxPrice: min } : borrador);
@@ -68,7 +78,7 @@ function Filtros({ alAplicar, cargando }) {
     borrador.onlyAvailable;
 
   return (
-    <form className="filtros panel" onSubmit={buscar}>
+    <form className="filtros panel" onSubmit={buscar} noValidate>
       <FiltroBusqueda valor={borrador.search} alCambiar={alCambiar} />
 
       <FiltroPrecio minimo={borrador.minPrice} maximo={borrador.maxPrice} alCambiar={alCambiar} />

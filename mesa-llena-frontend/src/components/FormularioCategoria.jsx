@@ -8,7 +8,7 @@
 
 function FormularioCategoria({ descripcion, enviando, alCambiar, alCrear }) {
   return (
-    <form className="panel" onSubmit={alCrear}>
+    <form className="panel" onSubmit={alCrear} noValidate>
       <h2>Nueva categoría</h2>
 
       <div className="campo">

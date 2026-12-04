@@ -214,8 +214,12 @@ Toda la paleta está en `:root` dentro de `index.css`.
 o cambiar los permisos de una cuenta se pide confirmación. Antes usábamos
 `window.confirm`, el cuadro nativo del navegador; la profesora recomendó
 [SweetAlert2](https://sweetalert2.github.io), así que ahora es un `Swal.fire` como en
-sus ejemplos, con los colores de la tienda. Está en `alertas.js` (`confirmar`), así
-todas las confirmaciones se ven igual.
+sus ejemplos, con los colores de la tienda. Está en `alertas.js`: `confirmar` para
+preguntar y `alertar` para avisar un dato mal cargado. Todos los formularios llevan
+`noValidate`, así el navegador tampoco muestra sus globitos de validación: los errores
+los muestra la app. Los avisos que dibuja Chrome por su cuenta (por ejemplo, que una
+contraseña de prueba como `123456` apareció en una filtración) no son de la página y
+no se pueden reemplazar.
 
 **Sin manipulación del DOM.** Nada de `document.getElementById` ni `innerHTML`
 para cambiar la pantalla. Todo pasa por estado de React.
