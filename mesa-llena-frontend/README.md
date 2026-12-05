@@ -206,15 +206,15 @@ de response traduce los errores del backend a un mensaje en castellano. Como en
 la segunda entrega los `fetch` ya estaban concentrados en ese archivo, el cambio
 se hizo ahí y el resto de `api/` quedó igual.
 
-**Sin librería de estilos.** La profesora pidió elegir una sola y no mezclarlas.
-Elegimos no usar ninguna: CSS propio con variables, así el frontend queda liviano.
+**Sin librería de estilos.** Elegimos no usar ninguna, así no se mezclan estilos de
+dos librerías: CSS propio con variables, y el frontend queda liviano.
 Toda la paleta está en `:root` dentro de `index.css`.
 
 **Confirmaciones con SweetAlert2.** Antes de ocultar un producto, vaciar el carrito
 o cambiar los permisos de una cuenta se pide confirmación. Antes usábamos
-`window.confirm`, el cuadro nativo del navegador; la profesora recomendó
-[SweetAlert2](https://sweetalert2.github.io), así que ahora es un `Swal.fire` como en
-sus ejemplos, con los colores de la tienda. Está en `alertas.js`: `confirmar` para
+`window.confirm`, el cuadro nativo del navegador; ahora usamos
+[SweetAlert2](https://sweetalert2.github.io): un `Swal.fire` como en sus ejemplos,
+con los colores de la tienda. Está en `alertas.js`: `confirmar` para
 preguntar y `alertar` para avisar un dato mal cargado. Todos los formularios llevan
 `noValidate`, así el navegador tampoco muestra sus globitos de validación: los errores
 los muestra la app. Los avisos que dibuja Chrome por su cuenta (por ejemplo, que una
@@ -225,8 +225,8 @@ no se pueden reemplazar.
 para cambiar la pantalla. Todo pasa por estado de React.
 
 **El token en el store de Redux, no en localStorage.** En la segunda entrega el
-JWT se guardaba en `localStorage`; la profesora indicó que en la tercera eso está
-prohibido. Ahora vive solo en el `authSlice` y el interceptor de axios lo lee de
+JWT se guardaba en `localStorage`; ahora no queda guardado en el navegador. Vive
+solo en el `authSlice` y el interceptor de axios lo lee de
 ahí para mandarlo en el header `Authorization: Bearer ...`. La consecuencia es
 que al recargar la página (F5) hay que volver a iniciar sesión.
 
@@ -262,8 +262,7 @@ el backend.
 
 ## El pago
 
-El enunciado pide el checkout "sin procesamiento de pago", así que el pago es
-**simulado**: no se cobra nada. Igual funciona de punta a punta:
+El pago es **simulado**: no se cobra nada. Igual funciona de punta a punta:
 
 1. **Carrito** → "Continuar al pago".
 2. **Pago** (`/pagar`) → crédito o débito, los datos de la tarjeta y las cuotas.

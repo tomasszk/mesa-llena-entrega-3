@@ -1,9 +1,8 @@
 /* ==========================================================================
    Detalle del producto
    --------------------------------------------------------------------------
-   Cubre el punto del enunciado: "Al seleccionar alguno de los productos,
-   dirigirá al detalle del mismo donde se visualizará la imagen del producto
-   junto a su descripción".
+   Al tocar un producto del catálogo se llega acá: se ven las fotos del juego
+   junto a su descripción.
 
    Además de eso muestra la ficha del juego: para cuántos jugadores es, cuánto
    dura una partida, desde qué edad, y una explicación de cómo se juega. Todo

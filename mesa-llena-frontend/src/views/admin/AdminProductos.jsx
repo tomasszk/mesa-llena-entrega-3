@@ -1,7 +1,7 @@
 /* ==========================================================================
    Panel de la tienda: productos
    --------------------------------------------------------------------------
-   Cubre los puntos de "Gestión de Productos" del enunciado:
+   La gestión de los productos de la tienda:
    - alta de la publicación con una o más fotos (en FormularioProducto),
    - modificación de la publicación,
    - manejo del stock,

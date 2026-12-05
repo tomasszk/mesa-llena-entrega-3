@@ -1,8 +1,8 @@
 /* ==========================================================================
    Registro
    --------------------------------------------------------------------------
-   Cubre "Registro de usuarios (debe solicitar un nombre de usuario, mail,
-   contraseña, nombre y apellido)".
+   El alta de una cuenta nueva: pide nombre de usuario, mail, contraseña,
+   nombre y apellido.
 
    Los cinco campos son los que pide el RegisterRequest del backend. No hay
    campo de rol: todos los registros entran como comprador (USER), porque

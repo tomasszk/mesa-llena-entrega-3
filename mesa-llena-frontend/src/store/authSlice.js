@@ -7,9 +7,9 @@
        const usuario = useSelector((state) => state.auth.usuario);
 
    El token JWT vive SOLO acá, en el store de Redux. En la segunda entrega lo
-   guardábamos en localStorage, pero la profesora dijo que para la tercera
-   usar localStorage está prohibido. La consecuencia: si se recarga la página
-   (F5) el store arranca de cero y hay que volver a iniciar sesión.
+   guardábamos en localStorage; ahora no queda guardado en el navegador. La
+   consecuencia: si se recarga la página (F5) el store arranca de cero y hay
+   que volver a iniciar sesión.
    ========================================================================== */
 
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';

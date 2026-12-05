@@ -1,8 +1,8 @@
 /* ==========================================================================
    Panel de la tienda: cuentas de usuario
    --------------------------------------------------------------------------
-   Cubre el punto "Administración de cuentas de usuario, incluyendo la
-   asignación de permisos".
+   El listado de las cuentas de usuario, desde donde se asignan los
+   permisos.
 
    Un usuario puede ser COMPRADOR (USER) o TIENDA (ADMIN). Desde acá se cambia.
 

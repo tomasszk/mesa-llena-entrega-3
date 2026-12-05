@@ -4,10 +4,10 @@
    Es la vista pública: se puede mirar sin tener cuenta, igual que en cualquier
    e-commerce. Para comprar sí hace falta loguearse.
 
-   Cubre del enunciado:
-   - "Visualización de productos disponibles con fotografía y precio".
-   - "Búsqueda y filtrado de productos por categoría, precio, etc."
-   - "Opción para añadir productos al carrito".
+   Lo que se puede hacer acá:
+   - ver los productos disponibles, con su foto y su precio;
+   - buscar y filtrar por categoría, precio y stock;
+   - agregar un producto al carrito.
 
    Con Redux:
    - Los productos y las categorías vienen del store (productosSlice y

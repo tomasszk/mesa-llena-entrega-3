@@ -1,12 +1,10 @@
 /* ==========================================================================
    Carrito (primer paso de la compra)
    --------------------------------------------------------------------------
-   Cubre del enunciado:
-   - "Gestión del carrito de compras, con la posibilidad de agregar, eliminar o
-     modificar productos".
-   - "Realizar el checkout del carrito con el correspondiente cálculo
-     automático del total de la compra": el total se ve acá, y el checkout
-     en sí se hace en el paso siguiente, la vista de Pago (Pagar.jsx).
+   Lo que se puede hacer acá:
+   - cambiar la cantidad de cada producto, quitarlo o vaciar el carrito;
+   - ver el total de la compra, que se calcula solo. El checkout en sí se
+     hace en el paso siguiente, la vista de Pago (Pagar.jsx).
 
    Una decisión importante: el total NO se calcula en el frontend. Lo calcula
    el backend y nosotros mostramos lo que nos manda. Si cada lado hiciera su

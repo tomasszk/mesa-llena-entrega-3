@@ -15,9 +15,8 @@ import com.uade.tpo.demo.exceptions.PaymentRejectedException;
 /**
  * Pasarela de pago SIMULADA.
  *
- * El enunciado pide el checkout "sin procesamiento de pago", así que acá no se
- * cobra nada ni se habla con ningún banco. Lo que sí hace es comportarse como
- * una pasarela de verdad en modo de prueba:
+ * Acá no se cobra nada ni se habla con ningún banco. Lo que sí hace es
+ * comportarse como una pasarela de verdad en modo de prueba:
  *
  * 1) Valida el número con el algoritmo de Luhn, el mismo que usan todas las
  *    tarjetas para detectar un número mal tipeado.

@@ -1,8 +1,8 @@
 /* ==========================================================================
    Filtros (la barra de filtros del catálogo)
    --------------------------------------------------------------------------
-   Junto con FiltroCategorias cubre el punto "Búsqueda y filtrado de
-   productos por categoría, precio, etc." del enunciado.
+   Junto con FiltroCategorias, es la búsqueda y el filtrado del catálogo:
+   por texto, categoría, precio y stock.
 
    Esta barra no dibuja cada filtro: los arma con un componente por filtro,
    cada uno con una sola responsabilidad:

@@ -1,9 +1,8 @@
 /* ==========================================================================
    LineaCarrito: una fila del carrito
    --------------------------------------------------------------------------
-   Cubre "Gestión del carrito de compras, con la posibilidad de agregar,
-   eliminar o modificar productos": desde acá se cambia la cantidad y se
-   elimina la línea.
+   Muestra un producto del carrito. Desde acá se cambia la cantidad (sumar o
+   restar unidades) y se elimina la línea.
 
    El subtotal no lo calculamos acá: lo calcula el backend y nos lo manda en
    la CartItemResponse. Es importante que la plata la calcule un solo lado,

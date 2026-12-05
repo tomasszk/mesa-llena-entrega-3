@@ -5,9 +5,9 @@
    cambiamos un color de la marca, lo cambiamos en UN solo lugar y se actualiza
    toda la aplicación.
 
-   La profesora pidió elegir UNA sola librería de estilos y no mezclarlas.
-   Nosotros decidimos no usar ninguna y escribir CSS propio: así el frontend
-   queda liviano y no arrastramos dependencias que no necesitamos.
+   No usamos ninguna librería de estilos: escribimos CSS propio. Así el
+   frontend queda liviano, no arrastramos dependencias que no necesitamos y
+   no se mezclan los estilos de dos librerías distintas.
    ========================================================================== */
 
 :root {

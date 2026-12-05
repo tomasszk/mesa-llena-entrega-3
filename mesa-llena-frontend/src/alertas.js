@@ -2,10 +2,10 @@
    Alertas de confirmación (SweetAlert2)
    --------------------------------------------------------------------------
    Antes usábamos window.confirm, que abre el cuadro nativo del navegador: no
-   se puede adaptar al diseño de la tienda y frena toda la página. La
-   profesora recomendó SweetAlert2 (https://sweetalert2.github.io), y estas
-   confirmaciones siguen su ejemplo de "¿Estás seguro?": Swal.fire con
-   showCancelButton, y el resultado dice si el usuario confirmó.
+   se puede adaptar al diseño de la tienda y frena toda la página. Ahora
+   usamos SweetAlert2 (https://sweetalert2.github.io), con su ejemplo de
+   "¿Estás seguro?": Swal.fire con showCancelButton, y el resultado dice si
+   el usuario confirmó.
 
    Las vistas no llaman a Swal directamente: usan confirmar() para preguntar
    y alertar() para avisar que algo está mal cargado, así todos los cuadros

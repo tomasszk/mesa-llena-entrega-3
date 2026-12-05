@@ -1,14 +1,12 @@
 /* ==========================================================================
    Pago (segundo paso de la compra)
    --------------------------------------------------------------------------
-   Cubre del enunciado:
-   - "Realizar el checkout del carrito con el correspondiente cálculo
-     automático del total de la compra".
-   - "Una vez realizado el checkout (sin procesamiento de pago), se descontará
-     el stock de dicho producto. Se deberá validar si cuenta con el stock".
+   Acá se hace el checkout del carrito: se ve el total de la compra, se paga
+   y, si el pago sale bien, el backend descuenta el stock de cada producto
+   (antes valida que alcance).
 
-   El enunciado dice "sin procesamiento de pago", así que el pago es SIMULADO:
-   no se cobra nada. Pero funciona de punta a punta como uno real:
+   El pago es SIMULADO: no se cobra nada. Pero funciona de punta a punta como
+   uno real:
    - el comprador elige crédito o débito, carga la tarjeta y las cuotas;
    - el frontend valida lo que puede para avisarle rápido si se equivocó;
    - el backend vuelve a validar todo (es la validación que cuenta), "cobra"

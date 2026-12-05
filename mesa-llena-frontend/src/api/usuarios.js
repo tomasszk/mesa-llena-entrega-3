@@ -1,9 +1,8 @@
 /* ==========================================================================
    Administración de cuentas  ->  /users
    --------------------------------------------------------------------------
-   Todo este módulo es exclusivo del ADMIN. Cubre el requerimiento del
-   enunciado: "Administración de cuentas de usuario, incluyendo la asignación
-   de permisos".
+   Todo este módulo es exclusivo del ADMIN: listar las cuentas de usuario y
+   cambiarles el rol, que es lo que define sus permisos.
    ========================================================================== */
 
 import { get, patch } from './cliente';

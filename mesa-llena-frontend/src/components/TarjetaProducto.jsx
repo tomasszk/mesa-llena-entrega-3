@@ -1,14 +1,12 @@
 /* ==========================================================================
    TarjetaProducto
    --------------------------------------------------------------------------
-   Cubre tres puntos del enunciado:
+   Muestra un juego del catálogo:
 
-   - "Visualización de productos disponibles con fotografía y precio".
-   - "Al seleccionar alguno de los productos, dirigirá al detalle del mismo":
-     toda la tarjeta es un Link al detalle.
-   - "En caso de que el producto no tenga stock, deberá estar indicado y no se
-     podrá agregarlo al carrito": si available es false mostramos la cinta de
-     AGOTADO, el aviso "Sin stock" y el botón queda deshabilitado.
+   - la foto, el nombre y el precio;
+   - toda la tarjeta es un Link al detalle del producto;
+   - si no hay stock (available es false), la cinta de AGOTADO y el aviso
+     "Sin stock", y el botón de agregar al carrito queda deshabilitado.
 
    Es un componente "tonto": no pide datos ni decide nada. Recibe todo por
    props y avisa para arriba cuando el usuario toca el botón. Eso es el flujo

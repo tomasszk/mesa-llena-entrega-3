@@ -64,8 +64,7 @@ También se puede crear una cuenta nueva desde "Crear cuenta": entra como compra
 
 ## Pago simulado
 
-El enunciado pide el checkout "sin procesamiento de pago": no se cobra nada. Igual la
-compra pide una tarjeta, que el backend valida y aprueba o rechaza. Tarjetas de prueba
+El pago es simulado: no se cobra nada. Igual la compra pide una tarjeta, que el backend valida y aprueba o rechaza. Tarjetas de prueba
 (cualquier nombre, vencimiento 12/30, código 123):
 
 | Número | Marca | Resultado |

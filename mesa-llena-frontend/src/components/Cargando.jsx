@@ -1,13 +1,13 @@
 /* ==========================================================================
    Cargando
    --------------------------------------------------------------------------
-   La profesora lo explicó así: cuando le pedimos algo al backend trabajamos
-   con dos factores, la demora y la incertidumbre. No sabemos cuánto tarda ni
-   que nos va a responder.
+   Cuando le pedimos algo al backend trabajamos con dos factores: la demora y
+   la incertidumbre. No sabemos cuánto va a tardar ni qué nos va a responder.
 
    Por eso toda vista que pide datos maneja tres estados posibles:
-   cargando, error, o los datos. Este componente cubre el primero, para que el
-   usuario no se quede mirando una pantalla en blanco sin saber si funciona.
+   cargando, error, o los datos. Este componente se encarga del primero,
+   para que el usuario no se quede mirando una pantalla en blanco sin saber
+   si funciona.
    ========================================================================== */
 
 function Cargando({ texto = 'Cargando...' }) {

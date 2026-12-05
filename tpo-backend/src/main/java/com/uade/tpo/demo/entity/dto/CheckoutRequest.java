@@ -14,8 +14,7 @@ import lombok.NoArgsConstructor;
 /**
  * Los datos del pago que manda el comprador al confirmar la compra.
  *
- * El pago es SIMULADO: el enunciado pide el checkout "sin procesamiento de
- * pago", así que no hay ningún cobro real. Igual lo tratamos como si fueran
+ * El pago es SIMULADO: no hay ningún cobro real. Igual lo tratamos como si fueran
  * datos sensibles de verdad: el número completo y el código de seguridad se
  * usan solo para validar y NO se guardan en ningún lado. De la tarjeta, la
  * orden se queda únicamente con la marca y los últimos 4 números.

@@ -367,8 +367,7 @@ la compra. En `SecurityConfig` la regla de `GET /orders` va antes que la de
 
 ### Pago simulado
 
-El enunciado pide el checkout "sin procesamiento de pago", así que **no se cobra nada**.
-Igual el checkout pide los datos de una tarjeta y una pasarela simulada
+El pago es simulado: **no se cobra nada**. Igual el checkout pide los datos de una tarjeta y una pasarela simulada
 (`PaymentServiceImpl`) los valida como lo haría una real:
 
 ```json

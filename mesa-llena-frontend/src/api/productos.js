@@ -146,7 +146,7 @@ export function obtenerProductosTienda({ page = 0, size = 15 } = {}, senal) {
 }
 
 /**
- * Ocultar un producto (solo ADMIN): es la baja del enunciado. En el backend
+ * Ocultar un producto (solo ADMIN): es la baja del producto. En el backend
  * es una baja lógica (active = false): el producto sale del catálogo, pero
  * las órdenes viejas que lo incluyen siguen intactas.
  */

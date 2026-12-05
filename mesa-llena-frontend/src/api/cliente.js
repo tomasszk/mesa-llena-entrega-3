@@ -1,8 +1,8 @@
 /* ==========================================================================
    Cliente HTTP (axios) - el único lugar del frontend que habla con el backend
    --------------------------------------------------------------------------
-   En la tercera entrega pasamos de fetch a axios, como en el material de
-   Redux de la cátedra. Gracias a que todas las requests ya pasaban por este
+   En la tercera entrega pasamos de fetch a axios. Gracias a que todas las
+   requests ya pasaban por este
    archivo, el cambio se hizo acá y el resto de la carpeta api/ (y las vistas)
    no se enteraron.
 

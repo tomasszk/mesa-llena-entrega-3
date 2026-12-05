@@ -1,11 +1,12 @@
 /* ==========================================================================
    Ingresar (login)
    --------------------------------------------------------------------------
-   Cubre "Autenticación de usuarios mediante usuario y contraseña (login)".
+   El login: el usuario entra con su email y su contraseña.
 
    El backend responde con { access_token, role, username }. Despachamos el
    thunk iniciarSesion del authSlice, que deja al usuario y su token en el
-   store de Redux (no en localStorage: en la tercera entrega está prohibido).
+   store de Redux (no en localStorage: el token no queda guardado en el
+   navegador).
    El rol nos sirve para saber a dónde mandarlo: la tienda va al panel de
    administración, el comprador al catálogo.
 

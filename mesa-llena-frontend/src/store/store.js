@@ -2,8 +2,8 @@
    El store de Redux: el único lugar donde vive el estado global
    --------------------------------------------------------------------------
    configureStore junta los reducers de todos los slices. Hay un slice por
-   entidad de la base de datos (como pidió la cátedra), más uno chico para
-   los avisos de la interfaz:
+   entidad de la base de datos, más uno chico para los avisos de la
+   interfaz:
 
      auth        -> la sesión (quién está logueado)        User
      usuarios    -> la administración de cuentas           User (vista ADMIN)

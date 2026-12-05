@@ -1,9 +1,9 @@
 /* ==========================================================================
    usuariosSlice - la administración de cuentas (entidad User, vista ADMIN)
    --------------------------------------------------------------------------
-   Cubre "Administración de cuentas de usuario, incluyendo la asignación de
-   permisos". No confundir con authSlice: aquel es "quién soy yo"; este es el
-   listado de todas las cuentas que ve la tienda.
+   El listado de todas las cuentas que ve la tienda, desde donde se les
+   cambia el rol (los permisos). No confundir con authSlice: aquel es "quién
+   soy yo".
    ========================================================================== */
 
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
