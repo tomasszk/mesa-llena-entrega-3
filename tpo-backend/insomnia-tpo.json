@@ -2931,7 +2931,7 @@
       "_type": "request",
       "parentId": "f7",
       "name": "Checkout",
-      "description": "201. Checkout con pago SIMULADO (el enunciado pide \"sin procesamiento de pago\": no se cobra nada). Valida stock, calcula el total con descuentos, descuenta stock, \"cobra\" con la pasarela simulada y vacía el carrito. Todo en una única transacción (@Transactional).\n\n4111 1111 1111 1111 es la VISA de prueba que se aprueba. En 3 cuotas sin interés.\n\nEn la respuesta, de la tarjeta solo vuelven cardBrand y cardLast4: el número completo y el código de seguridad no se guardan.",
+      "description": "201. Checkout con pago SIMULADO (no se cobra nada). Valida stock, calcula el total con descuentos, descuenta stock, \"cobra\" con la pasarela simulada y vacía el carrito. Todo en una única transacción (@Transactional).\n\n4111 1111 1111 1111 es la VISA de prueba que se aprueba. En 3 cuotas sin interés.\n\nEn la respuesta, de la tarjeta solo vuelven cardBrand y cardLast4: el número completo y el código de seguridad no se guardan.",
       "method": "POST",
       "url": "http://localhost:4002/orders/checkout",
       "headers": [
