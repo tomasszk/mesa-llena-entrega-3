@@ -176,8 +176,8 @@ responder 403 porque su token dice `USER`.
 
 ## Decisiones
 
-**React 18 + Vite + react-router-dom + Redux Toolkit + axios.** Es el stack de la
-cátedra para la tercera entrega.
+**React 18 + Vite + react-router-dom + Redux Toolkit + axios.** Redux Toolkit para
+el estado global y axios para hablar con el backend.
 
 **Redux Toolkit para el estado global.** El store (`store/store.js`) se arma con
 `configureStore` y tiene **un slice por entidad de la base de datos**: sesión,
